@@ -6,7 +6,7 @@
   "extends": ["config:recommended", ":semanticCommitsDisabled"],
   "labels": ["renovate"],
   "timezone": "Europe/Berlin",
-  "schedule": ["before 6am on monday"],
+  "schedule": ["on monday"],
   "prConcurrentLimit": 0,
   "prHourlyLimit": 0,
   "platformCommit": "enabled",
@@ -17,13 +17,12 @@
   // whole branch while a newer release cools, so packages releasing more than weekly never get a
   // PR in the weekly schedule window
   "internalChecksFilter": "flexible",
-  "prCreation": "not-pending",
   // GitHub alerts need Dependabot alerts enabled and read access for the app;
   // OSV works without either, but only covers direct dependencies
   "osvVulnerabilityAlerts": true,
   "lockFileMaintenance": {
     "enabled": true,
-    "schedule": ["before 6am on monday"]
+    "schedule": ["on monday"]
   },
   "customManagers": [
     {
@@ -51,7 +50,7 @@
   // runs, which stop after two automerges each
   "platformAutomerge": true,
   "automergeType": "pr",
-  // GitHub signs squash commits (main requires signatures); branches need not be up to date
+  // GitHub signs squash commits (main requires signatures); branches need not be up to date,
   "automergeStrategy": "squash",
   "rebaseWhen": "conflicted",
   "packageRules": [
