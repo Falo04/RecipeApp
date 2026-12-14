@@ -1,6 +1,8 @@
 {
     "accessibility": {
-        "filters": "Filters"
+        "filters": "Filters",
+        "form-steps": "Steps of the recipe form",
+        "remove-tag": "Remove tag {{name}}"
     },
     "button": {
         "add-ingredient": "Add Ingredient",
@@ -9,6 +11,7 @@
         "back": "Back",
         "create": "Create Recipe",
         "create-short": "Add",
+        "create-tag": "Create tag \"{{name}}\"",
         "delete": "Delete",
         "edit": "Edit",
         "ingredients": "Ingredients",
@@ -39,6 +42,7 @@
         "name-required": "A name is required for the recipe",
         "step-length-255": "Step cannot be longer than 255 characters",
         "step-length-zero": "Step cannot be empty",
+        "tag-name-already-exists": "A tag with this name already exists",
         "too-long": "Input is too long, it must be 255 characters or fewer"
     },
     "heading": {
@@ -55,6 +59,7 @@
         "update-description": ""
     },
     "label": {
+        "choose-tag-color": "Choose a colour for the new tag \"{{name}}\"",
         "search-recipes": "Search recipes"
     },
     "placeholder": {

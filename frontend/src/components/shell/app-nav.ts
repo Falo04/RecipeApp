@@ -47,3 +47,16 @@ export const APP_NAV: ReadonlyArray<NavEntry> = [
 export function isNavActive(pathname: string, to: string): boolean {
     return pathname === to || pathname.startsWith(`${to}/`);
 }
+
+/** Paths of the pages that take the whole screen on mobile, without the tab bar: the recipe form */
+const FULL_SCREEN_PAGES = [/^\/app\/recipes\/create\/?$/, /^\/app\/recipes\/[^/]+\/update\/?$/];
+
+/**
+ * Whether the page at `pathname` takes the whole screen on mobile, so the tab bar gives way to its own bottom bar
+ *
+ * @param pathname the current location's path
+ * @returns true on the pages to create and edit a recipe
+ */
+export function isFullScreenPage(pathname: string): boolean {
+    return FULL_SCREEN_PAGES.some((page) => page.test(pathname));
+}

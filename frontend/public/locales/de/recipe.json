@@ -1,6 +1,8 @@
 {
     "accessibility": {
-        "filters": "Filter"
+        "filters": "Filter",
+        "form-steps": "Schritte des Rezeptformulars",
+        "remove-tag": "Tag {{name}} entfernen"
     },
     "button": {
         "add-ingredient": "Zutat hinzuf\u00fcgen",
@@ -9,6 +11,7 @@
         "back": "Zur\u00fcck",
         "create": "Rezept erstellen",
         "create-short": "Hinzuf\u00fcgen",
+        "create-tag": "Tag \u201e{{name}}\u201c erstellen",
         "delete": "L\u00f6schen",
         "edit": "Bearbeiten",
         "ingredients": "Zutaten",
@@ -39,6 +42,7 @@
         "name-required": "Ein Rezeptname ist erforderlich",
         "step-length-255": "Einzelschritt darf nicht l\u00e4nger als 255 Zeichen sein",
         "step-length-zero": "Einzelschritt darf nicht leer sein",
+        "tag-name-already-exists": "Ein Tag mit diesem Namen existiert bereits",
         "too-long": "Die Eingabe ist zu lang. Maximal 255 Zeichen erlaubt"
     },
     "heading": {
@@ -55,6 +59,7 @@
         "update-description": ""
     },
     "label": {
+        "choose-tag-color": "W\u00e4hle eine Farbe f\u00fcr den neuen Tag \u201e{{name}}\u201c",
         "search-recipes": "Rezepte suchen"
     },
     "placeholder": {

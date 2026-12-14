@@ -1,6 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { APP_NAV, isNavActive } from "@/components/shell/app-nav.ts";
+import { APP_NAV, isFullScreenPage, isNavActive } from "@/components/shell/app-nav.ts";
 import { cn } from "@/utils/utils.ts";
 
 /**
@@ -9,6 +9,8 @@ import { cn } from "@/utils/utils.ts";
 export function BottomTabBar() {
     const [tg] = useTranslation();
     const pathname = useRouterState({ select: (state) => state.location.pathname });
+
+    if (isFullScreenPage(pathname)) return null;
 
     return (
         <nav

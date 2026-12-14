@@ -3,8 +3,6 @@ import { RecipeForm } from "@/components/recipe-form";
 import { useGetRecipe } from "@/api/generated/endpoints";
 import { Spinner } from "@/components/ui/spinner.tsx";
 import HeadingLayout from "@/components/layouts/heading-layout.tsx";
-import { Button } from "@/components/ui/button.tsx";
-import { XIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 /**
@@ -40,20 +38,6 @@ export function UpdateRecipe() {
             ]}
             heading={t("heading.update")}
             description={t("heading.update-description")}
-            headingChildren={
-                <Button
-                    variant={"ghost"}
-                    size={"icon"}
-                    onClick={() =>
-                        navigate({
-                            to: "/app/recipes/$recipeId",
-                            params: { recipeId: recipe.uuid },
-                        })
-                    }
-                >
-                    <XIcon />
-                </Button>
-            }
         >
             <RecipeForm
                 formData={recipe}
