@@ -25,10 +25,11 @@
         "name": "Name",
         "next": "Next Page",
         "prev": "Previous Page",
-        "steps": "Step"
+        "steps": "Step",
+        "system": "System"
     },
     "menu": {
-        "app-title": "Recipe App",
+        "app-title": "Taverna",
         "dashboard": "Dashboard",
         "ingredients": "Ingredients",
         "personal-label": "Personal",

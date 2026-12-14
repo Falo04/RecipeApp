@@ -25,10 +25,11 @@
         "name": "Name",
         "next": "N\u00e4chste Seite",
         "prev": "Vorherige Seite",
-        "steps": "Schritt"
+        "steps": "Schritt",
+        "system": "System"
     },
     "menu": {
-        "app-title": "Rezept-App",
+        "app-title": "Taverna",
         "dashboard": "\u00dcbersicht",
         "ingredients": "Zutaten",
         "personal-label": "Pers\u00f6nlich",
