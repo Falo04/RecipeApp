@@ -1,14 +1,11 @@
-import { Subheading } from "@/components/ui/heading.tsx";
-import { Text } from "@/components/ui/text.tsx";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { Badge, badgeVariants } from "@/components/ui/badge.tsx";
-import type { VariantProps } from "class-variance-authority";
 import React, { Suspense } from "react";
+import { MoreHorizontalIcon, PenBoxIcon, Trash2Icon } from "lucide-react";
 import { useGetRecipe } from "@/api/generated/endpoints";
+import { isApiError } from "@/api/error.ts";
 import { Spinner } from "@/components/ui/spinner.tsx";
 import HeadingLayout from "@/components/layouts/heading-layout.tsx";
-import { Card, CardContent } from "@/components/ui/card.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import {
     DropdownMenu,
@@ -16,22 +13,40 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu.tsx";
-import { CookingPotIcon, LucideCarrot, MoreHorizontalIcon, PenBoxIcon, Trash2Icon } from "lucide-react";
 import { DeleteRecipeDialog } from "@/components/dialogs/delete-recipe.tsx";
-import { Separator } from "@/components/ui/separator.tsx";
+import { RecipeDetailContent } from "@/components/recipe-detail.tsx";
+import type { PageLink } from "@/components/shell/page-link.ts";
 
-export type RecipeDetailProps = object;
+/** The recipe list, where Back and a deleted recipe lead */
+const RECIPE_LIST = { to: "/app/recipes", search: { page: 1, search: "" } } satisfies PageLink;
 
-/** The recipe page, showing its ingredients, steps and tags */
+/**
+ * Whether a recipe that was shown before can no longer be loaded because it was deleted, here or elsewhere
+ *
+ * @param error the error loading the recipe failed with
+ * @param hadRecipe whether the recipe was loaded before
+ */
+function isGone(error: unknown, hadRecipe: boolean): boolean {
+    return hadRecipe && isApiError(error) && error.status < 500;
+}
+
+/** The recipe page for the kitchen: header with Edit and Delete, then tags, recipe ingredients and steps */
 export function RecipeDetail() {
     const [t] = useTranslation("recipe");
     const [tg] = useTranslation();
 
-    const [openDelete, setOpenDelete] = React.useState<string | undefined>();
+    const [openDelete, setOpenDelete] = React.useState(false);
 
     const navigate = useNavigate();
     const { recipeId } = Route.useParams();
-    const { data: recipe } = useGetRecipe(recipeId);
+    const { data: recipe, error } = useGetRecipe(recipeId, {
+        query: { throwOnError: (error, query) => !isGone(error, query.state.data !== undefined) },
+    });
+    const gone = isGone(error, recipe !== undefined);
+
+    React.useEffect(() => {
+        if (gone) void navigate(RECIPE_LIST);
+    }, [gone, navigate]);
 
     if (!recipe) {
         return (
@@ -43,9 +58,9 @@ export function RecipeDetail() {
 
     return (
         <HeadingLayout
-            back={{ to: "/app/recipes", search: { page: 1, search: "" } }}
+            back={RECIPE_LIST}
             breadcrumbs={[
-                { label: tg("menu.recipes"), href: "/app/recipes", search: { page: 1, search: "" } },
+                { label: tg("menu.recipes"), href: RECIPE_LIST.to, search: RECIPE_LIST.search },
                 { label: recipe.name },
             ]}
             heading={recipe.name}
@@ -68,7 +83,7 @@ export function RecipeDetail() {
                             <PenBoxIcon className={"me-2.5 size-4"} />
                             {t("button.edit")}
                         </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => setOpenDelete(recipe.uuid)}>
+                        <DropdownMenuItem onClick={() => setOpenDelete(true)}>
                             <Trash2Icon className={"me-2.5 size-4"} />
                             {t("button.delete")}
                         </DropdownMenuItem>
@@ -76,84 +91,11 @@ export function RecipeDetail() {
                 </DropdownMenu>
             }
         >
-            {recipe.tags.length > 0 && (
-                <div className="flex flex-wrap gap-2">
-                    {recipe.tags.map((tag) => (
-                        <Link
-                            to="/app/tags/$tagId"
-                            params={{ tagId: tag.uuid }}
-                            search={{ page: 1, search: "" }}
-                            key={tag.uuid}
-                        >
-                            <Badge variant={tag.color.toLowerCase() as VariantProps<typeof badgeVariants>["variant"]}>
-                                {tag.name}
-                            </Badge>
-                        </Link>
-                    ))}
-                </div>
-            )}
-
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-3 lg:gap-6">
-                {/* Ingredients */}
-                <Card className="bg-muted/40 py-4">
-                    <CardContent className="flex flex-col gap-4">
-                        <div className="flex items-center gap-2">
-                            <LucideCarrot className="text-muted-foreground size-4 shrink-0" />
-                            <Subheading level={2}>{t("heading.ingredients")}</Subheading>
-                        </div>
-                        <Separator />
-                        {recipe.ingredients.length === 0 ? (
-                            <Text className="text-center">{tg("empty.none")}</Text>
-                        ) : (
-                            <div className="flex flex-col divide-y">
-                                {recipe.ingredients.map((ingredient) => (
-                                    <div key={ingredient.uuid} className="flex items-center gap-3 py-2">
-                                        <span className="text-muted-foreground w-24 shrink-0 text-right text-sm">
-                                            {ingredient.amount} {ingredient.unit}
-                                        </span>
-                                        <span className="text-sm">{ingredient.name}</span>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-                    </CardContent>
-                </Card>
-
-                {/* Steps */}
-                <Card className="bg-muted/40 col-span-1 py-4 md:col-span-2">
-                    <CardContent className="flex flex-col gap-4">
-                        <div className="flex items-center gap-2">
-                            <CookingPotIcon className="text-muted-foreground size-4 shrink-0" />
-                            <Subheading level={2}>{t("heading.steps")}</Subheading>
-                        </div>
-                        <Separator />
-                        {recipe.steps.length === 0 ? (
-                            <Text className="text-center">{tg("empty.none")}</Text>
-                        ) : (
-                            <div className="flex flex-col gap-4">
-                                {recipe.steps.map((step) => (
-                                    <div key={step.uuid} className="flex items-start gap-3">
-                                        <div className="bg-muted text-muted-foreground mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold">
-                                            {step.index + 1}
-                                        </div>
-                                        <Text className="flex-1">{step.step}</Text>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-                    </CardContent>
-                </Card>
-            </div>
+            <RecipeDetailContent recipe={recipe} />
 
             {openDelete && (
                 <Suspense>
-                    <DeleteRecipeDialog
-                        recipe_uuid={openDelete}
-                        onClose={async () => {
-                            setOpenDelete(undefined);
-                            await navigate({ to: "/app/recipes", search: { search: "", page: 0 } });
-                        }}
-                    />
+                    <DeleteRecipeDialog recipe_uuid={recipe.uuid} onClose={() => setOpenDelete(false)} />
                 </Suspense>
             )}
         </HeadingLayout>
