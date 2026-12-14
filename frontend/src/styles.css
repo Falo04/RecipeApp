@@ -33,8 +33,6 @@
 /*
  * Taverna: cream paper, terracotta accent, warm neutrals; the dark variant is a warm brown-grey.
  * The page itself uses --sidebar, the content panel on top of it uses --background.
- * Text and the accent keep at least 4.5:1 contrast against the backgrounds in both themes.
- * Keep the theme-color metas in index.html and the manifest colours in sync with --sidebar.
  */
 :root {
     --background: oklch(0.975 0.012 85);
