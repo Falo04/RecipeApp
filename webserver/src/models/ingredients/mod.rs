@@ -1,5 +1,7 @@
 //! Represents an ingredient in a recipe.
 
+use std::collections::HashMap;
+
 use galvyn::core::re_exports::rorm;
 use galvyn::rorm::conditions;
 use galvyn::rorm::conditions::Condition;
@@ -12,6 +14,8 @@ use uuid::Uuid;
 use crate::models::DatabaseResult;
 use crate::models::ingredients::db::__IngredientModel_ValueSpaceImpl;
 use crate::models::ingredients::db::IngredientModel;
+use crate::models::recipes::RecipeUuid;
+use crate::models::recipes::db::RecipeIngredientModel;
 use crate::modules::websocket::broadcast_on_commit::BroadcastOnCommit;
 use crate::modules::websocket::data_change::WsServerMsg;
 use crate::utils::typed_uuid::TypedUuid;
@@ -35,6 +39,42 @@ impl Ingredient {
     #[instrument(name = "Ingredient::query_all", skip(db))]
     pub async fn query_all(db: impl Executor<'_>) -> DatabaseResult<Vec<Self>> {
         Self::query_by_condition(db, |_| conditions::Value::Bool(true)).await
+    }
+
+    /// Fetches all ingredients for a list of recipes
+    #[instrument(name = "Ingredient::query_by_recipes", skip(db))]
+    pub async fn query_by_recipes(
+        db: impl Executor<'_>,
+        recipes: &[RecipeUuid],
+    ) -> DatabaseResult<HashMap<RecipeUuid, Vec<IngredientUuid>>> {
+        if recipes.is_empty() {
+            return Ok(HashMap::new());
+        }
+
+        let ingredients: Vec<_> = rorm::query(
+            db,
+            (
+                RecipeIngredientModel.recipe,
+                RecipeIngredientModel.ingredient,
+            ),
+        )
+        .condition(
+            RecipeIngredientModel
+                .recipe
+                .r#in(recipes.iter().map(|u| u.into_inner()).collect::<Vec<_>>()),
+        )
+        .all()
+        .await?
+        .into_iter()
+        .map(|(r, i)| (RecipeUuid::new(r.0), IngredientUuid::new(i.0)))
+        .collect();
+
+        let mut map: HashMap<RecipeUuid, Vec<IngredientUuid>> = HashMap::new();
+        for (r, t) in ingredients {
+            map.entry(r).or_default().push(t);
+        }
+
+        Ok(map)
     }
 
     /// Inserts a new ingredient into the database if one doesn't already exist.

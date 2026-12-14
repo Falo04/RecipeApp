@@ -35,6 +35,7 @@ impl From<Recipe> for SimpleRecipeWithTags {
             name: value.name,
             description: value.description,
             tags: value.tags.into_iter().map(SimpleTag::from).collect(),
+            ingredients: value.ingredients,
         }
     }
 }

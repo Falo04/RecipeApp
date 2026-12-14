@@ -9,6 +9,7 @@ use galvyn::rorm::fields::types::MaxStr;
 use crate::http::handler::ingredients::schema::FullIngredient;
 use crate::http::handler::tags::schema::SimpleTag;
 use crate::http::handler::users::schema::SimpleUser;
+use crate::models::ingredients::IngredientUuid;
 use crate::models::recipes::RecipeName;
 use crate::models::recipes::RecipeUuid;
 use crate::models::recipes::steps::RecipeStepUuid;
@@ -32,6 +33,9 @@ pub struct SimpleRecipeWithTags {
 
     /// A vector of `SimpleTag` objects representing the tags associated with the recipe.
     pub tags: Vec<SimpleTag>,
+
+    /// A list of all ingredients for this recipe
+    pub ingredients: Vec<IngredientUuid>,
 }
 
 /// Represents a complete recipe with all associated details.

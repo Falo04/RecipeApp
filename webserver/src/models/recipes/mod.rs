@@ -16,6 +16,7 @@ use tracing::instrument;
 use uuid::Uuid;
 
 use crate::models::DatabaseResult;
+use crate::models::ingredients::Ingredient;
 use crate::models::ingredients::IngredientUuid;
 use crate::models::recipes::db::__RecipeModel_ValueSpaceImpl;
 use crate::models::recipes::db::RecipeIngredientModel;
@@ -52,6 +53,8 @@ pub struct Recipe {
     pub user: UserUuid,
     /// All tags to filter after it, ordered by name
     pub tags: Vec<Tag>,
+    /// All ingredients for this recipe
+    pub ingredients: Vec<IngredientUuid>,
 }
 
 pub type RecipeUuid = TypedUuid<Recipe>;
@@ -131,34 +134,6 @@ impl Recipe {
         )
     }
 
-    /// List recipes that use any of the given ingredients.
-    #[instrument(name = "Recipe::query_by_ingredients", skip(tx))]
-    pub async fn query_by_ingredients(
-        tx: &mut Transaction,
-        ingredient_uuids: &[IngredientUuid],
-    ) -> DatabaseResult<Vec<Self>> {
-        if ingredient_uuids.is_empty() {
-            return Ok(vec![]);
-        }
-
-        let recipe_uuids: Vec<Uuid> = rorm::query(&mut *tx, RecipeIngredientModel.recipe)
-            .condition(
-                RecipeIngredientModel.ingredient.r#in(
-                    ingredient_uuids
-                        .iter()
-                        .map(|i| i.into_inner())
-                        .collect::<Vec<_>>(),
-                ),
-            )
-            .all()
-            .await?
-            .into_iter()
-            .map(|r| r.0)
-            .collect();
-
-        Self::query_by_condition(tx, |m| m.uuid.r#in(recipe_uuids)).await
-    }
-
     /// List recipes associated with a specific tag.
     #[instrument(name = "Recipe::query_by_tag", skip(tx))]
     pub async fn query_by_tag(tx: &mut Transaction, uuid: TagUuid) -> DatabaseResult<Vec<Self>> {
@@ -189,13 +164,18 @@ impl Recipe {
 
         let uuids: Vec<RecipeUuid> = models.iter().map(|m| RecipeUuid::new(m.uuid)).collect();
         let mut tags = Tag::query_by_recipes(&mut *tx, &uuids).await?;
+        let mut ingredients = Ingredient::query_by_recipes(&mut *tx, &uuids).await?;
 
         Ok(models
             .into_iter()
             .map(|m| {
                 let tags = tags.remove(&RecipeUuid::new(m.uuid)).unwrap_or_default();
+                let ingredients = ingredients
+                    .remove(&RecipeUuid::new(m.uuid))
+                    .unwrap_or_default();
                 Self {
                     tags,
+                    ingredients,
                     ..Self::from(m)
                 }
             })
@@ -393,6 +373,7 @@ impl From<RecipeModel> for Recipe {
             description: value.description,
             user: UserUuid::new(value.user.0),
             tags: vec![],
+            ingredients: vec![],
         }
     }
 }

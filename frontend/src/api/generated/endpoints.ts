@@ -94,6 +94,8 @@ export interface SimpleTag {
 export interface SimpleRecipeWithTags {
   /** The description of the recipe */
   description: MaxStr255;
+  /** A list of all ingredients for this recipe */
+  ingredients: string[];
   /** The name of the recipe */
   name: RecipeName;
   /** A vector of `SimpleTag` objects representing the tags associated with the recipe. */
