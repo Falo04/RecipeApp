@@ -19,33 +19,24 @@
         "stepper-message": "Error, please provide correct information"
     },
     "label": {
-        "appearance": "Select Appearance",
         "color": "Color",
-        "dark": "Dark Mode",
-        "de": "\ud83c\udde9\ud83c\uddea German",
         "description": "Description",
-        "en": "\ud83c\uddfa\ud83c\uddf8 English",
-        "language": "Select Language",
-        "light": "Light Mode",
         "name": "Name",
         "next": "Next Page",
         "prev": "Previous Page",
-        "steps": "Step",
-        "system": "System"
+        "steps": "Step"
     },
     "menu": {
         "app-title": "Taverna",
         "dashboard": "Dashboard",
         "ingredients": "Ingredients",
         "recipes": "Recipes",
-        "settings": "Settings",
         "tags": "Tags"
     },
     "sr-only": {
         "breadcrumb-menu": "Breadcrumb Menu"
     },
     "table": {
-        "color": "Color",
         "description": "Description",
         "name": "Name",
         "no-result": "Looks empty...",

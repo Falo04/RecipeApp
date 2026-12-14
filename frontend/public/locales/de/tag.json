@@ -1,4 +1,7 @@
 {
+    "accessibility": {
+        "tag-actions": "Aktionen f\u00fcr {{name}}"
+    },
     "button": {
         "create": "Tag erstellen",
         "create-short": "Hinzuf\u00fcgen",
@@ -24,13 +27,12 @@
         "too-long": "Name zu lang, maximal 255 Zeichen erlaubt."
     },
     "heading": {
-        "overview-description": "Verwalte deine Tags und organisiere sie f\u00fcr deine Rezepte",
-        "overview-title": "Tag \u00dcbersicht",
         "tags-recipes-description": "Alle Rezepte die zu dem Tag gemappt sind.",
         "tags-recipes-title": "Tag: {{object}}"
     },
     "label": {
-        "placeholder": "Tag-Namen eingeben"
+        "recipe-count_one": "{{count}} Rezept",
+        "recipe-count_other": "{{count}} Rezepte"
     },
     "placeholder": {
         "empty": "Keine Tags gefunden"

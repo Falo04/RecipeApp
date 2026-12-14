@@ -29,7 +29,7 @@ describe("UserMenu", () => {
         renderApp(<UserMenu variant={"avatar"} />);
 
         await openMenu();
-        expect(screen.getByRole("menuitem", { name: "Account" }).getAttribute("href")).toBe("/app/settings");
+        expect(screen.getByRole("menuitem", { name: "Account" }).getAttribute("href")).toBe("/app/account");
     });
 
     it("logs out, forgets every cached query and leaves the app", async () => {

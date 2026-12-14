@@ -1,7 +1,8 @@
 import { useDeleteTag } from "@/api/generated/endpoints";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
+import { ResponsiveDialogContent } from "@/components/responsive-dialog.tsx";
+import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
 import { Button } from "../ui/button";
 
 /**
@@ -31,7 +32,7 @@ export function DeleteTagDialog(props: DeleteTagDialogProps) {
 
     return (
         <Dialog open={true} onOpenChange={props.onClose}>
-            <DialogContent>
+            <ResponsiveDialogContent>
                 <DialogHeader className="items-start">
                     <DialogTitle>{t("dialog.delete-title")} </DialogTitle>
                     <DialogDescription className="flex w-full flex-col items-start gap-2">
@@ -46,7 +47,7 @@ export function DeleteTagDialog(props: DeleteTagDialogProps) {
                         {t("button.delete")}
                     </Button>
                 </DialogFooter>
-            </DialogContent>
+            </ResponsiveDialogContent>
         </Dialog>
     );
 }

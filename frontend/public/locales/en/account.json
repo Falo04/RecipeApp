@@ -1,0 +1,20 @@
+{
+    "description": {
+        "profile": "Your name and email come from your sign-in provider."
+    },
+    "heading": {
+        "appearance": "Appearance",
+        "language": "Language",
+        "profile": "Profile",
+        "title": "Account"
+    },
+    "label": {
+        "dark": "Dark",
+        "deutsch": "Deutsch",
+        "email": "Email",
+        "english": "English",
+        "light": "Light",
+        "name": "Name",
+        "system": "System"
+    }
+}

@@ -1,0 +1,20 @@
+{
+    "description": {
+        "profile": "Name und E-Mail kommen von deinem Anmeldedienst."
+    },
+    "heading": {
+        "appearance": "Darstellung",
+        "language": "Sprache",
+        "profile": "Profil",
+        "title": "Konto"
+    },
+    "label": {
+        "dark": "Dunkel",
+        "deutsch": "Deutsch",
+        "email": "E-Mail",
+        "english": "English",
+        "light": "Hell",
+        "name": "Name",
+        "system": "System"
+    }
+}
