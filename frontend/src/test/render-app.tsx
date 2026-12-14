@@ -1,0 +1,50 @@
+import type React from "react";
+import { render } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from "@tanstack/react-router";
+import i18next from "i18next";
+import { I18nextProvider, initReactI18next } from "react-i18next";
+import { getGetMeQueryKey, type SimpleUser } from "@/api/generated/endpoints.ts";
+import translation from "../../public/locales/en/translation.json";
+
+/** The account the rendered app is logged in as */
+export const TEST_ACCOUNT: SimpleUser = {
+    uuid: "00000000-0000-0000-0000-000000000001",
+    name: "Ada Lovelace",
+    email: "ada@example.org",
+};
+
+/**
+ * Render `ui` as the only page of a router, logged in as {@link TEST_ACCOUNT}, with the English general namespace
+ *
+ * @param ui what every path of the router shows
+ * @param path where the router starts
+ * @returns the router (to inspect the location) and the query client (to inspect the cache)
+ */
+export function renderApp(ui: React.ReactNode, path: string = "/") {
+    const queryClient = new QueryClient();
+    queryClient.setQueryData(getGetMeQueryKey(), TEST_ACCOUNT);
+
+    const i18n = i18next.createInstance();
+    void i18n.use(initReactI18next).init({
+        lng: "en",
+        resources: { en: { translation } },
+        initAsync: false,
+        interpolation: { escapeValue: false },
+    });
+
+    const router = createRouter({
+        routeTree: createRootRoute({ component: () => ui }),
+        history: createMemoryHistory({ initialEntries: [path] }),
+    });
+
+    render(
+        <I18nextProvider i18n={i18n}>
+            <QueryClientProvider client={queryClient}>
+                <RouterProvider router={router} />
+            </QueryClientProvider>
+        </I18nextProvider>,
+    );
+
+    return { router, queryClient };
+}

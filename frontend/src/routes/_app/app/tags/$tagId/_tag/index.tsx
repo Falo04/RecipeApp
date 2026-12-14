@@ -45,6 +45,7 @@ export default function RecipeOverviewForTag() {
 
     return (
         <HeadingLayout
+            back={{ to: "/app/tags", search: { page: 1, search: "" } }}
             breadcrumbs={[
                 { label: tg("menu.tags"), href: "/app/tags", search: { page: 1, search: "" } },
                 { label: tag.name },

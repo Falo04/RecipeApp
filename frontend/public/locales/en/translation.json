@@ -1,11 +1,16 @@
 {
     "accessibility": {
+        "account-menu": "Account menu",
         "actions": "Actions",
+        "back": "Back",
+        "main-navigation": "Main navigation",
         "open-menu": "Open menu",
         "remove": "Remove"
     },
     "button": {
-        "close": "Close"
+        "account": "Account",
+        "close": "Close",
+        "logout": "Log out"
     },
     "empty": {
         "none": "None"
@@ -32,11 +37,9 @@
         "app-title": "Taverna",
         "dashboard": "Dashboard",
         "ingredients": "Ingredients",
-        "personal-label": "Personal",
         "recipes": "Recipes",
         "settings": "Settings",
-        "tags": "Tags",
-        "tool-label": "Tables"
+        "tags": "Tags"
     },
     "sr-only": {
         "breadcrumb-menu": "Breadcrumb Menu"

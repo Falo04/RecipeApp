@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import HeadingLayout from "@/components/layouts/heading-layout.tsx";
 import { useForm } from "@tanstack/react-form";
@@ -6,8 +6,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import i18n from "@/i18n.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { toast } from "sonner";
-import { useQueryClient } from "@tanstack/react-query";
-import { useLogout } from "@/api/generated/endpoints";
 import { Separator } from "@/components/ui/separator.tsx";
 import { Field, FieldGroup, FieldLabel, FieldSet } from "@/components/ui/field.tsx";
 import { Form } from "@/components/ui/form.tsx";
@@ -26,10 +24,6 @@ export function Settings() {
     const [t] = useTranslation("settings");
     const [tg] = useTranslation();
 
-    const navigate = useNavigate();
-    const queryClient = useQueryClient();
-    const logoutMutation = useLogout();
-
     const form = useForm({
         defaultValues: {
             language: i18n.language,
@@ -42,15 +36,9 @@ export function Settings() {
         },
     });
 
-    const logout = async () => {
-        await logoutMutation.mutateAsync();
-        // Nothing cached belongs to the next account
-        queryClient.clear();
-        await navigate({ to: "/" });
-    };
-
     return (
         <HeadingLayout
+            back={{ to: "/app/recipes", search: { page: 1, search: "" } }}
             heading={t("heading.title")}
             description={t("heading.description")}
             breadcrumbs={[{ label: tg("menu.settings") }]}
@@ -110,10 +98,7 @@ export function Settings() {
                     </FieldGroup>
                 </FieldSet>
                 <Separator />
-                <div className={"flex justify-between pt-4"}>
-                    <Button type={"button"} variant={"ghost"} onClick={() => logout()}>
-                        {t("button.logout")}
-                    </Button>
+                <div className={"flex justify-end pt-4"}>
                     <Button type={"submit"} className={"mr-4"}>
                         {t("button.update")}
                     </Button>

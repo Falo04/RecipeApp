@@ -43,6 +43,7 @@ export function RecipeDetail() {
 
     return (
         <HeadingLayout
+            back={{ to: "/app/recipes", search: { page: 1, search: "" } }}
             breadcrumbs={[
                 { label: tg("menu.recipes"), href: "/app/recipes", search: { page: 1, search: "" } },
                 { label: recipe.name },
