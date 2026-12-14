@@ -15,9 +15,6 @@
         "show-recipes_one": "{{count}} Rezept anzeigen",
         "show-recipes_other": "{{count}} Rezepte anzeigen"
     },
-    "empty": {
-        "none": "Keine"
-    },
     "error": {
         "stepper-message": "Fehler, bitte korrekte Informationen angeben"
     },
@@ -26,6 +23,7 @@
         "description": "Beschreibung",
         "name": "Name",
         "next": "N\u00e4chste Seite",
+        "none": "Keine",
         "nothing-found": "Nichts gefunden",
         "prev": "Vorherige Seite",
         "search": "Suchen",

@@ -9,6 +9,9 @@
         "edit": "Tag bearbeiten",
         "update": "Tag aktualisieren"
     },
+    "description": {
+        "no-tags": "Du hast noch keine Tags gespeichert. Erstelle einen, um deine Rezepte zu organisieren."
+    },
     "dialog": {
         "create-description": "Beschreibung zum Erstellen eines Tags",
         "create-title": "Ein Tag erstellen",
@@ -17,16 +20,13 @@
         "update-description": "Details des Tags aktualisieren",
         "update-title": "Tag aktualisieren"
     },
-    "empty": {
-        "no-tags": "Noch keine Tags",
-        "no-tags-description": "Du hast noch keine Tags gespeichert. Erstelle einen, um deine Rezepte zu organisieren."
-    },
     "error": {
         "name-already-exists": "Ein Tag mit diesem Namen existiert bereits",
         "name-required": "Name vom Tag ben\u00f6tigt.",
         "too-long": "Name zu lang, maximal 255 Zeichen erlaubt."
     },
     "heading": {
+        "no-tags": "Noch keine Tags",
         "tags-recipes-description": "Alle Rezepte die zu dem Tag gemappt sind.",
         "tags-recipes-title": "Tag: {{object}}"
     },

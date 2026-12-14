@@ -9,6 +9,9 @@
         "edit": "Edit Tag",
         "update": "Update Tag"
     },
+    "description": {
+        "no-tags": "You haven't stored any tags. Create one to organize your recipes."
+    },
     "dialog": {
         "create-description": "Provide a description for creating a new tag",
         "create-title": "Create a Tag",
@@ -17,16 +20,13 @@
         "update-description": "Update the details of the tag",
         "update-title": "Update Tag"
     },
-    "empty": {
-        "no-tags": "No tags yet",
-        "no-tags-description": "You haven't stored any tags. Create one to organize your recipes."
-    },
     "error": {
         "name-already-exists": "A tag with this name already exists",
         "name-required": "Tag name is required.",
         "too-long": "Name is too long, must be 255 characters or fewer."
     },
     "heading": {
+        "no-tags": "No tags yet",
         "tags-recipes-description": "All recipes which are mapped to this tag.",
         "tags-recipes-title": "Tag: {{object}}"
     },

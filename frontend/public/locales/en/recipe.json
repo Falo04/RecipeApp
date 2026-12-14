@@ -1,8 +1,7 @@
 {
     "accessibility": {
         "filters": "Filters",
-        "form-steps": "Steps of the recipe form",
-        "remove-tag": "Remove tag {{name}}"
+        "form-steps": "Steps of the recipe form"
     },
     "button": {
         "add-ingredient": "Add Ingredient",
@@ -23,15 +22,15 @@
         "update": "Update Recipe"
     },
     "description": {
-        "no-matches": "Try a different search or fewer filters."
+        "form-general": "Provide general information",
+        "form-ingredients": "Add ingredients for the recipe",
+        "form-steps": "Add instructions for the recipe",
+        "no-matches": "Try a different search or fewer filters.",
+        "no-recipes": "You haven't stored any recipes. Create your first one to get started."
     },
     "dialog": {
         "delete-description": "Are you sure you want to delete this recipe? This action cannot be undone.",
         "delete-title": "Delete Recipe"
-    },
-    "empty": {
-        "no-recipes": "No recipes yet",
-        "no-recipes-description": "You haven't stored any recipes. Create your first one to get started."
     },
     "error": {
         "description-required": "A description is required for the recipe",
@@ -48,9 +47,13 @@
     "heading": {
         "create": "Create Recipe",
         "create-description": "",
+        "form-general": "General Information",
+        "form-ingredients": "Ingredients",
+        "form-steps": "Instructions",
         "ingredients": "Ingredients",
         "ingredients-title": "Enter Your Ingredients",
         "no-matches": "No matching recipes",
+        "no-recipes": "No recipes yet",
         "overview-title": "Recipes",
         "recipe": "Recipe: {{object}}",
         "step-title": "Enter Your Steps",
@@ -71,14 +74,6 @@
         "step": "Step",
         "tags-empty": "No tags found",
         "unit": "Unit"
-    },
-    "stepper": {
-        "ingredients-description": "Add ingredients for the recipe",
-        "ingredients-title": "Ingredients",
-        "meta-description": "Provide general information",
-        "meta-title": "General Information",
-        "steps-description": "Add instructions for the recipe",
-        "steps-title": "Instructions"
     },
     "toast": {
         "created-success": "Recipe was created successfully",

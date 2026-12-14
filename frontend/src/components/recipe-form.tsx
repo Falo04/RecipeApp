@@ -5,7 +5,9 @@ import {
     type SimpleTag,
     Units,
 } from "@/api/generated/endpoints";
-import { Badge, badgeVariants } from "@/components/ui/badge";
+import { Badge } from "@/components/ui/badge";
+import { tagVariant } from "@/utils/tag-variant.ts";
+import { RemovableChip } from "@/components/removable-chip.tsx";
 import { Button } from "@/components/ui/button";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field.tsx";
 import { Input } from "@/components/ui/form";
@@ -27,7 +29,6 @@ import {
     useGetMe,
     useUpdateRecipe,
 } from "@/api/generated/endpoints";
-import type { VariantProps } from "class-variance-authority";
 import {
     ChevronLeftIcon,
     ChevronRightIcon,
@@ -41,10 +42,6 @@ import {
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-
-/** Hides the spin buttons of number inputs */
-const NO_SPINNER =
-    "[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none";
 
 /** The steps of the form in order: general information, recipe ingredients, steps */
 const FORM_STEPS = ["general", "ingredients", "steps"] as const;
@@ -76,16 +73,20 @@ export function RecipeForm(props: RecipeFormProps) {
 
     const [stepIndex, setStepIndex] = React.useState(0);
     const step = FORM_STEPS[stepIndex];
-    const focusOnMount = useFocusOnMount();
+    const focusNext = React.useRef<string | null>(null);
 
     const stepInfo: Record<FormStep, { icon: LucideIcon; title: string; description: string }> = {
-        general: { icon: ReceiptTextIcon, title: t("stepper.meta-title"), description: t("stepper.meta-description") },
+        general: {
+            icon: ReceiptTextIcon,
+            title: t("heading.form-general"),
+            description: t("description.form-general"),
+        },
         ingredients: {
             icon: LucideCarrot,
-            title: t("stepper.ingredients-title"),
-            description: t("stepper.ingredients-description"),
+            title: t("heading.form-ingredients"),
+            description: t("description.form-ingredients"),
         },
-        steps: { icon: CookingPotIcon, title: t("stepper.steps-title"), description: t("stepper.steps-description") },
+        steps: { icon: CookingPotIcon, title: t("heading.form-steps"), description: t("description.form-steps") },
     };
 
     const form = useForm({
@@ -131,7 +132,11 @@ export function RecipeForm(props: RecipeFormProps) {
         onSubmitInvalid: ({ formApi }) => {
             const invalid = Object.entries(formApi.state.fieldMeta)
                 .filter(([, meta]) => (meta?.errors.length ?? 0) > 0)
-                .map(([name]) => FORM_STEPS.indexOf(stepOfField(name)));
+                .map(([name]) =>
+                    FORM_STEPS.indexOf(
+                        name.startsWith("ingredients") ? "ingredients" : name.startsWith("steps") ? "steps" : "general",
+                    ),
+                );
             if (invalid.length > 0) setStepIndex(Math.min(...invalid));
         },
     });
@@ -220,7 +225,7 @@ export function RecipeForm(props: RecipeFormProps) {
                     {(ingredients) => (
                         <div className="flex flex-col gap-3">
                             {ingredients.state.value.length > 0 && (
-                                <div className="text-muted-foreground hidden gap-2 text-xs font-medium sm:grid sm:grid-cols-[1fr_6rem_9rem_2rem]">
+                                <div className="text-muted-foreground hidden gap-2 text-xs font-medium md:grid md:grid-cols-[1fr_6rem_9rem_2rem]">
                                     <span>{t("placeholder.name-ingredients")}</span>
                                     <span>{t("placeholder.amount")}</span>
                                     <span>{t("placeholder.unit")}</span>
@@ -229,7 +234,7 @@ export function RecipeForm(props: RecipeFormProps) {
                             {ingredients.state.value.map((_, index) => (
                                 <div
                                     key={index}
-                                    className="grid grid-cols-[1fr_1fr_2rem] items-start gap-2 max-sm:rounded-lg max-sm:border max-sm:p-3 sm:grid-cols-[1fr_6rem_9rem_2rem]"
+                                    className="grid grid-cols-[1fr_1fr_2rem] items-start gap-2 max-md:rounded-lg max-md:border max-md:p-3 md:grid-cols-[1fr_6rem_9rem_2rem]"
                                 >
                                     <form.Field
                                         name={`ingredients[${index}].name`}
@@ -244,9 +249,14 @@ export function RecipeForm(props: RecipeFormProps) {
                                         }}
                                     >
                                         {(f) => (
-                                            <div className="col-span-2 flex flex-col gap-1 sm:col-span-1">
+                                            <div className="col-span-2 flex flex-col gap-1 md:col-span-1">
                                                 <Input
-                                                    ref={focusOnMount.ref(f.name)}
+                                                    ref={(element) => {
+                                                        if (element && focusNext.current === f.name) {
+                                                            focusNext.current = null;
+                                                            element.focus();
+                                                        }
+                                                    }}
                                                     value={f.state.value}
                                                     onChange={(e) => f.handleChange(e.target.value)}
                                                     placeholder={t("placeholder.name-ingredients")}
@@ -261,7 +271,7 @@ export function RecipeForm(props: RecipeFormProps) {
                                         type="button"
                                         variant="ghost"
                                         size="icon"
-                                        className="sm:order-last"
+                                        className="md:order-last"
                                         onClick={() => ingredients.removeValue(index)}
                                     >
                                         <X className="size-4" />
@@ -288,7 +298,7 @@ export function RecipeForm(props: RecipeFormProps) {
                                                     onChange={(e) => f.handleChange(Number(e.target.value))}
                                                     placeholder={t("placeholder.amount")}
                                                     aria-label={t("placeholder.amount")}
-                                                    className={NO_SPINNER}
+                                                    className="[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                                                     aria-invalid={f.state.meta.errors.length > 0}
                                                 />
                                                 <FieldErrors errors={f.state.meta.errors} />
@@ -321,7 +331,7 @@ export function RecipeForm(props: RecipeFormProps) {
                                 variant="outline"
                                 className="self-start"
                                 onClick={() => {
-                                    focusOnMount.request(`ingredients[${ingredients.state.value.length}].name`);
+                                    focusNext.current = `ingredients[${ingredients.state.value.length}].name`;
                                     ingredients.pushValue({ name: "", amount: 0, unit: Units.Gram });
                                 }}
                             >
@@ -354,7 +364,12 @@ export function RecipeForm(props: RecipeFormProps) {
                                         {(f) => (
                                             <div className="flex flex-1 flex-col gap-1">
                                                 <Textarea
-                                                    ref={focusOnMount.ref(f.name)}
+                                                    ref={(element) => {
+                                                        if (element && focusNext.current === f.name) {
+                                                            focusNext.current = null;
+                                                            element.focus();
+                                                        }
+                                                    }}
                                                     value={f.state.value}
                                                     onChange={(e) => f.handleChange(e.target.value)}
                                                     placeholder={t("placeholder.step")}
@@ -383,7 +398,7 @@ export function RecipeForm(props: RecipeFormProps) {
                                 variant="outline"
                                 className="self-start"
                                 onClick={() => {
-                                    focusOnMount.request(`steps[${steps.state.value.length}].step`);
+                                    focusNext.current = `steps[${steps.state.value.length}].step`;
                                     steps.pushValue({ index: steps.state.value.length, step: "" });
                                 }}
                             >
@@ -420,13 +435,6 @@ export function RecipeForm(props: RecipeFormProps) {
             </div>
         </form>
     );
-}
-
-/** The step of the form a field is entered on, by the field's name */
-function stepOfField(name: string): FormStep {
-    if (name.startsWith("ingredients")) return "ingredients";
-    if (name.startsWith("steps")) return "steps";
-    return "general";
 }
 
 /**
@@ -469,7 +477,7 @@ function FormStepper(props: FormStepperProps) {
                                 />
                                 <span
                                     className={cn(
-                                        "text-muted-foreground flex min-w-0 items-center gap-1.5 text-xs font-medium sm:text-sm",
+                                        "text-muted-foreground flex min-w-0 items-center gap-1.5 text-xs font-medium md:text-sm",
                                         isCurrent && "text-foreground",
                                     )}
                                 >
@@ -579,17 +587,12 @@ function TagPicker(props: TagPickerProps) {
     return (
         <div className="flex flex-wrap items-center gap-2">
             {props.selected.map((tag, index) => (
-                <Badge key={tag.uuid} variant={tagVariant(tag)}>
-                    {tag.name}
-                    <button
-                        type="button"
-                        className="hover:opacity-70"
-                        aria-label={t("accessibility.remove-tag", { name: tag.name })}
-                        onClick={() => props.onRemove(index)}
-                    >
-                        <X className="size-3" />
-                    </button>
-                </Badge>
+                <RemovableChip
+                    key={tag.uuid}
+                    name={tag.name}
+                    variant={tagVariant(tag.color)}
+                    onRemove={() => props.onRemove(index)}
+                />
             ))}
             <Popover open={open} onOpenChange={changeOpen}>
                 <PopoverTrigger render={<Button type="button" variant="outline" size="sm" aria-expanded={open} />}>
@@ -616,7 +619,7 @@ function TagPicker(props: TagPickerProps) {
                                                 changeOpen(false);
                                             }}
                                         >
-                                            <Badge variant={tagVariant(tag)}>{tag.name}</Badge>
+                                            <Badge variant={tagVariant(tag.color)}>{tag.name}</Badge>
                                         </CommandItem>
                                     ))}
                                 </CommandGroup>
@@ -648,7 +651,7 @@ function TagPicker(props: TagPickerProps) {
                                         onClick={() => create(newTagName, color)}
                                         className="hover:bg-muted flex justify-center rounded-md p-1.5 disabled:opacity-50"
                                     >
-                                        <Badge variant={tagVariant({ color })}>{color}</Badge>
+                                        <Badge variant={tagVariant(color)}>{color}</Badge>
                                     </button>
                                 ))}
                             </div>
@@ -670,33 +673,7 @@ function TagPicker(props: TagPickerProps) {
     );
 }
 
-/**
- * Moves the focus to a field once it mounts, so a freshly added row can be typed into right away
- *
- * @returns `request` to mark the name of the field to focus next, `ref` to attach to a field by its name
- */
-function useFocusOnMount() {
-    const pending = React.useRef<string | null>(null);
-
-    return {
-        request: (name: string) => {
-            pending.current = name;
-        },
-        ref: (name: string) => (element: HTMLElement | null) => {
-            if (element && pending.current === name) {
-                pending.current = null;
-                element.focus();
-            }
-        },
-    };
-}
-
 /** Whether an ingredient row was left blank, such rows are dropped on save */
 function isEmptyIngredient(ingredient: Pick<FullIngredient, "name" | "amount">) {
     return ingredient.name.trim().length === 0 && !ingredient.amount;
-}
-
-/** The badge variant matching the color of a tag */
-function tagVariant(tag: Pick<SimpleTag, "color">) {
-    return tag.color.toLowerCase() as VariantProps<typeof badgeVariants>["variant"];
 }

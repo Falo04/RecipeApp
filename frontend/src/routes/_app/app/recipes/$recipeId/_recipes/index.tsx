@@ -15,20 +15,6 @@ import {
 } from "@/components/ui/dropdown-menu.tsx";
 import { DeleteRecipeDialog } from "@/components/dialogs/delete-recipe.tsx";
 import { RecipeDetailContent } from "@/components/recipe-detail.tsx";
-import { recipeListLink } from "@/utils/recipe-list-link.ts";
-
-/** The recipe list, where Back and a deleted recipe lead */
-const RECIPE_LIST = recipeListLink();
-
-/**
- * Whether a recipe that was shown before can no longer be loaded because it was deleted, here or elsewhere
- *
- * @param error the error loading the recipe failed with
- * @param hadRecipe whether the recipe was loaded before
- */
-function isGone(error: unknown, hadRecipe: boolean): boolean {
-    return hadRecipe && isApiError(error) && error.status < 500;
-}
 
 /** The recipe page for the kitchen: header with Edit and Delete, then tags, recipe ingredients and steps */
 export function RecipeDetail() {
@@ -40,13 +26,14 @@ export function RecipeDetail() {
     const navigate = useNavigate();
     const { recipeId } = Route.useParams();
     const { data: recipe, error } = useGetRecipe(recipeId, {
-        query: { throwOnError: (error, query) => !isGone(error, query.state.data !== undefined) },
+        query: {
+            throwOnError: (error, query) => query.state.data === undefined || !isApiError(error) || error.status >= 500,
+        },
     });
-    const gone = isGone(error, recipe !== undefined);
 
     React.useEffect(() => {
-        if (gone) void navigate(RECIPE_LIST);
-    }, [gone, navigate]);
+        if (error) void navigate({ to: "/app/recipes" });
+    }, [error, navigate]);
 
     if (!recipe) {
         return (
@@ -58,13 +45,12 @@ export function RecipeDetail() {
 
     return (
         <HeadingLayout
-            back={RECIPE_LIST}
+            back={{ to: "/app/recipes", search: {} }}
             breadcrumbs={[
-                { label: tg("menu.recipes"), href: RECIPE_LIST.to, search: RECIPE_LIST.search },
+                { label: tg("menu.recipes"), link: { to: "/app/recipes", search: {} } },
                 { label: recipe.name },
             ]}
             heading={recipe.name}
-            description={recipe.description}
             headingChildren={
                 <DropdownMenu modal={false}>
                     <DropdownMenuTrigger render={<Button variant={"ghost"} size={"icon"} />}>

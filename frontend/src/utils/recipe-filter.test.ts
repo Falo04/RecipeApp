@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SimpleRecipeWithTags, SimpleTag } from "@/api/generated/endpoints.ts";
-import { filterRecipes, NO_FILTER } from "./recipe-filter.ts";
+import { filterRecipes, NO_FILTER, parseRecipeListSearch, type RecipeFilter } from "./recipe-filter.ts";
 
 const VEGGIE: SimpleTag = { uuid: "t-veggie", name: "vegetarian", color: "Green" };
 const QUICK: SimpleTag = { uuid: "t-quick", name: "quick", color: "Amber" };
@@ -17,7 +17,7 @@ const CHILI = recipe("Chili sin carne", [VEGGIE], ["i-tomato", "i-beans"]);
 const ALL = [PESTO, BOLOGNESE, SALAD, CHILI];
 
 /** The names of the matching recipes */
-function names(filter: Partial<typeof NO_FILTER>) {
+function names(filter: RecipeFilter) {
     return filterRecipes(ALL, { ...NO_FILTER, ...filter }).recipes.map((r) => r.name);
 }
 
@@ -64,5 +64,38 @@ describe("filterRecipes", () => {
         expect(tagCounts.size).toBe(0);
         expect(ingredientCounts.has("i-basil")).toBe(false);
         expect(ingredientCounts.get("i-beef")).toBe(1);
+    });
+
+    it("counts a recipe once even when it lists an ingredient twice", () => {
+        const twice = recipe("Tomato soup", [], ["i-tomato", "i-onion", "i-tomato"]);
+
+        const { ingredientCounts } = filterRecipes([twice, SALAD], NO_FILTER);
+
+        expect(ingredientCounts.get("i-tomato")).toBe(2);
+        expect(ingredientCounts.get("i-onion")).toBe(1);
+    });
+});
+
+describe("parseRecipeListSearch", () => {
+    it("reads search, tags and ingredients", () => {
+        expect(parseRecipeListSearch({ search: "pasta", tags: ["a", "b"], ingredients: ["c"] })).toEqual({
+            search: "pasta",
+            tags: ["a", "b"],
+            ingredients: ["c"],
+        });
+    });
+
+    it("drops empty and unknown params, like the old page", () => {
+        expect(parseRecipeListSearch({ search: "", tags: [], page: 3 })).toEqual({});
+    });
+
+    it("takes a single uuid as a list of one", () => {
+        expect(parseRecipeListSearch({ tags: "a" })).toEqual({ tags: ["a"] });
+    });
+
+    it("ignores values that are not strings", () => {
+        expect(parseRecipeListSearch({ search: 5, tags: ["a", 7, null], ingredients: { x: 1 } })).toEqual({
+            tags: ["a"],
+        });
     });
 });

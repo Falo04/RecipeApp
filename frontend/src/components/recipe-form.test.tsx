@@ -128,7 +128,7 @@ describe("RecipeForm", () => {
                 expect.objectContaining({ method: "POST", body: JSON.stringify({ name: "Spicy", color: "Red" }) }),
             ),
         );
-        expect(await screen.findByRole("button", { name: "Remove tag Spicy" })).toBeTruthy();
+        expect(await screen.findByRole("button", { name: "Remove Spicy" })).toBeTruthy();
     });
 
     it("offers to create a tag only for a name that does not exist", async () => {

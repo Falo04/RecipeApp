@@ -7,8 +7,8 @@ import { Button } from "../ui/button";
 import { Form, Input } from "../ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { useForm } from "@tanstack/react-form";
-import { Badge, badgeVariants } from "../ui/badge";
-import type { VariantProps } from "class-variance-authority";
+import { Badge } from "../ui/badge";
+import { tagVariant } from "@/utils/tag-variant.ts";
 import { ErrorMessage } from "@/components/ui/text.tsx";
 import { TagColors } from "@/api/generated/endpoints";
 import { Field, FieldGroup, FieldLabel, FieldSet } from "@/components/ui/field.tsx";
@@ -106,15 +106,7 @@ export function CreateTagDialog(props: CreateTagDialogProps) {
                                             <SelectContent>
                                                 {Object.keys(TagColors).map((color) => (
                                                     <SelectItem key={`create-tag_${color}`} value={color}>
-                                                        <Badge
-                                                            variant={
-                                                                color.toLowerCase() as VariantProps<
-                                                                    typeof badgeVariants
-                                                                >["variant"]
-                                                            }
-                                                        >
-                                                            {color}
-                                                        </Badge>
+                                                        <Badge variant={tagVariant(color)}>{color}</Badge>
                                                     </SelectItem>
                                                 ))}
                                             </SelectContent>

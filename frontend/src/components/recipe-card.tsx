@@ -1,13 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import type { VariantProps } from "class-variance-authority";
 import type { SimpleRecipeWithTags } from "@/api/generated/endpoints.ts";
 import { Badge, badgeVariants } from "@/components/ui/badge.tsx";
 import { Text } from "@/components/ui/text.tsx";
 import { Subheading } from "@/components/ui/heading.tsx";
+import { tagVariant } from "@/utils/tag-variant.ts";
 import { cn } from "@/utils/utils.ts";
-
-/** The badge colour of a tag */
-type TagVariant = VariantProps<typeof badgeVariants>["variant"];
 
 /**
  * The properties for {@link RecipeCard}
@@ -24,9 +21,6 @@ export type RecipeCardProps = {
  * Until recipes have images the picture area shows the recipe's initial on its first tag's colour.
  */
 export function RecipeCard({ recipe }: RecipeCardProps) {
-    const firstTag = recipe.tags[0];
-    const variant = (firstTag?.color.toLowerCase() ?? "zinc") as TagVariant;
-
     return (
         <Link
             to={"/app/recipes/$recipeId"}
@@ -38,7 +32,7 @@ export function RecipeCard({ recipe }: RecipeCardProps) {
             <div
                 aria-hidden
                 className={cn(
-                    badgeVariants({ variant }),
+                    badgeVariants({ variant: tagVariant(recipe.tags[0]?.color ?? "zinc") }),
                     "flex h-28 w-full rounded-none border-0 font-serif text-5xl font-semibold",
                 )}
             >
@@ -50,7 +44,7 @@ export function RecipeCard({ recipe }: RecipeCardProps) {
                 {recipe.tags.length > 0 && (
                     <div className={"mt-auto flex flex-wrap gap-1 pt-1"}>
                         {recipe.tags.map((tag) => (
-                            <Badge key={tag.uuid} variant={tag.color.toLowerCase() as TagVariant}>
+                            <Badge key={tag.uuid} variant={tagVariant(tag.color)}>
                                 {tag.name}
                             </Badge>
                         ))}

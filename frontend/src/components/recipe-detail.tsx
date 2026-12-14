@@ -1,12 +1,11 @@
 import React from "react";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import type { VariantProps } from "class-variance-authority";
 import type { FullRecipe } from "@/api/generated/endpoints.ts";
-import { Badge, type badgeVariants } from "@/components/ui/badge.tsx";
+import { Badge } from "@/components/ui/badge.tsx";
 import { Subheading } from "@/components/ui/heading.tsx";
 import { Text } from "@/components/ui/text.tsx";
-import { recipesWithTag } from "@/utils/recipe-list-link.ts";
+import { tagVariant } from "@/utils/tag-variant.ts";
 import { cn } from "@/utils/utils.ts";
 
 /**
@@ -21,7 +20,7 @@ export type RecipeDetailContentProps = {
 type Section = "ingredients" | "steps";
 
 /**
- * Everything of a recipe below its header, laid out for the kitchen: its tags, then its recipe ingredients and
+ * Everything of a recipe below its header, laid out for the kitchen: its tags and description, then its recipe ingredients and
  * steps. Mobile shows one of the two at a time behind an Ingredients | Steps switch; desktop shows them side by
  * side with the recipe ingredients staying in view while the steps scroll.
  */
@@ -55,14 +54,13 @@ export function RecipeDetailContent(props: RecipeDetailContentProps) {
             {recipe.tags.length > 0 && (
                 <div className={"flex flex-wrap gap-2"}>
                     {recipe.tags.map((tag) => (
-                        <Link key={tag.uuid} {...recipesWithTag(tag.uuid)}>
-                            <Badge variant={tag.color.toLowerCase() as VariantProps<typeof badgeVariants>["variant"]}>
-                                {tag.name}
-                            </Badge>
+                        <Link key={tag.uuid} to={"/app/recipes"} search={{ tags: [tag.uuid] }}>
+                            <Badge variant={tagVariant(tag.color)}>{tag.name}</Badge>
                         </Link>
                     ))}
                 </div>
             )}
+            {recipe.description && <Text>{recipe.description}</Text>}
 
             <div role={"tablist"} className={"bg-muted flex gap-1 rounded-lg p-1 md:hidden"}>
                 {tab("ingredients", t("heading.ingredients"))}
@@ -107,7 +105,7 @@ export function RecipeDetailContent(props: RecipeDetailContentProps) {
 function RecipeIngredients(props: { recipe: FullRecipe }) {
     const [tg] = useTranslation();
 
-    if (props.recipe.ingredients.length === 0) return <Text>{tg("empty.none")}</Text>;
+    if (props.recipe.ingredients.length === 0) return <Text>{tg("label.none")}</Text>;
 
     return (
         <ul className={"grid grid-cols-[auto_1fr] text-lg leading-relaxed md:text-base"}>
@@ -132,7 +130,7 @@ function RecipeIngredients(props: { recipe: FullRecipe }) {
 function Steps(props: { recipe: FullRecipe }) {
     const [tg] = useTranslation();
 
-    if (props.recipe.steps.length === 0) return <Text>{tg("empty.none")}</Text>;
+    if (props.recipe.steps.length === 0) return <Text>{tg("label.none")}</Text>;
 
     const steps = [...props.recipe.steps].sort((a, b) => a.index - b.index);
 

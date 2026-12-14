@@ -1,9 +1,9 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { CheckIcon, ChevronDownIcon, XIcon } from "lucide-react";
+import { CheckIcon, ChevronDownIcon } from "lucide-react";
 import { Input } from "@/components/ui/input.tsx";
 import { Button } from "@/components/ui/button.tsx";
-import { Badge } from "@/components/ui/badge.tsx";
+import { RemovableChip } from "@/components/removable-chip.tsx";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover.tsx";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet.tsx";
 import { useIsMobile } from "@/hooks/use-mobile.ts";
@@ -76,17 +76,7 @@ export function FilterPickerPanel(props: FilterPickerPanelProps) {
             {chosen.length > 0 && (
                 <div className={"flex flex-wrap gap-1.5"}>
                     {chosen.map((entry) => (
-                        <Badge key={entry.uuid} variant={"secondary"} className={"gap-1 pe-1"}>
-                            {entry.name}
-                            <button
-                                type={"button"}
-                                className={"rounded-sm hover:opacity-70"}
-                                aria-label={tg("accessibility.remove-entry", { name: entry.name })}
-                                onClick={() => props.onToggle(entry.uuid)}
-                            >
-                                <XIcon />
-                            </button>
-                        </Badge>
+                        <RemovableChip key={entry.uuid} name={entry.name} onRemove={() => props.onToggle(entry.uuid)} />
                     ))}
                 </div>
             )}

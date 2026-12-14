@@ -1,15 +1,14 @@
 import React from "react";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import type { VariantProps } from "class-variance-authority";
-import { SearchIcon, XIcon } from "lucide-react";
+import { SearchIcon } from "lucide-react";
 import type { SimpleIngredient, SimpleTag } from "@/api/generated/endpoints.ts";
 import { Input } from "@/components/ui/input.tsx";
 import { Button, buttonVariants } from "@/components/ui/button.tsx";
-import { Badge, badgeVariants } from "@/components/ui/badge.tsx";
 import { FilterPicker } from "@/components/filter-picker.tsx";
-import { APP_NAV } from "@/components/shell/app-nav.ts";
-import type { FilteredRecipes, RecipeFilter } from "@/utils/recipe-filter.ts";
+import { RemovableChip } from "@/components/removable-chip.tsx";
+import { type FilteredRecipes, NO_FILTER, type RecipeFilter } from "@/utils/recipe-filter.ts";
+import { tagVariant } from "@/utils/tag-variant.ts";
 
 /**
  * The properties for {@link RecipeFilters}
@@ -27,34 +26,32 @@ export type RecipeFiltersProps = {
     ingredients: Array<SimpleIngredient>;
 };
 
-/** The link to the Tags page */
-const MANAGE_TAGS = APP_NAV.find((entry) => entry.id === "tags")?.link;
-
 /**
  * The recipe list's filters: a search field that sticks to the top and a scrollable row of pickers, followed by
  * the chosen tags and ingredients as removable chips and "Reset all"
  */
 export function RecipeFilters(props: RecipeFiltersProps) {
     const [t] = useTranslation("recipe");
-    const [tg] = useTranslation();
     const { filter, onChange, result } = props;
+    const { tags = [], ingredients = [] } = filter;
 
-    const [search, setSearch] = React.useState(filter.search);
-    const sentSearch = React.useRef(filter.search);
+    const [search, setSearch] = React.useState(filter.search ?? "");
+    const sentSearch = React.useRef(search);
     React.useEffect(() => {
-        if (filter.search !== sentSearch.current) {
-            sentSearch.current = filter.search;
-            setSearch(filter.search);
+        const next = filter.search ?? "";
+        if (next !== sentSearch.current) {
+            sentSearch.current = next;
+            setSearch(next);
         }
     }, [filter.search]);
 
     const toggle = (list: Array<string>, uuid: string) =>
         list.includes(uuid) ? list.filter((entry) => entry !== uuid) : [...list, uuid];
-    const toggleTag = (uuid: string) => onChange({ ...filter, tags: toggle(filter.tags, uuid) });
-    const toggleIngredient = (uuid: string) => onChange({ ...filter, ingredients: toggle(filter.ingredients, uuid) });
+    const toggleTag = (uuid: string) => onChange({ ...filter, tags: toggle(tags, uuid) });
+    const toggleIngredient = (uuid: string) => onChange({ ...filter, ingredients: toggle(ingredients, uuid) });
 
-    const chosenTags = props.tags.filter((tag) => filter.tags.includes(tag.uuid));
-    const chosenIngredients = props.ingredients.filter((ingredient) => filter.ingredients.includes(ingredient.uuid));
+    const chosenTags = props.tags.filter((tag) => tags.includes(tag.uuid));
+    const chosenIngredients = props.ingredients.filter((ingredient) => ingredients.includes(ingredient.uuid));
     const anyChosen = chosenTags.length > 0 || chosenIngredients.length > 0;
 
     return (
@@ -92,83 +89,47 @@ export function RecipeFilters(props: RecipeFiltersProps) {
                     title={t("button.tags")}
                     entries={props.tags}
                     counts={result.tagCounts}
-                    selected={filter.tags}
+                    selected={tags}
                     resultCount={result.recipes.length}
                     onToggle={toggleTag}
                     footer={
-                        MANAGE_TAGS && (
-                            <Link {...MANAGE_TAGS} className={buttonVariants({ variant: "link" })}>
-                                {t("button.manage-tags")}
-                            </Link>
-                        )
+                        <Link to={"/app/tags"} className={buttonVariants({ variant: "link" })}>
+                            {t("button.manage-tags")}
+                        </Link>
                     }
                 />
                 <FilterPicker
                     title={t("button.ingredients")}
                     entries={props.ingredients}
                     counts={result.ingredientCounts}
-                    selected={filter.ingredients}
+                    selected={ingredients}
                     resultCount={result.recipes.length}
                     onToggle={toggleIngredient}
                 />
 
                 {chosenTags.map((tag) => (
-                    <Chip
+                    <RemovableChip
                         key={tag.uuid}
                         name={tag.name}
-                        variant={tag.color.toLowerCase() as VariantProps<typeof badgeVariants>["variant"]}
+                        variant={tagVariant(tag.color)}
                         onRemove={() => toggleTag(tag.uuid)}
-                        removeLabel={tg("accessibility.remove-entry", { name: tag.name })}
+                        className={"h-7 shrink-0 rounded-full ps-3 text-sm"}
                     />
                 ))}
                 {chosenIngredients.map((ingredient) => (
-                    <Chip
+                    <RemovableChip
                         key={ingredient.uuid}
                         name={ingredient.name}
-                        variant={"secondary"}
                         onRemove={() => toggleIngredient(ingredient.uuid)}
-                        removeLabel={tg("accessibility.remove-entry", { name: ingredient.name })}
+                        className={"h-7 shrink-0 rounded-full ps-3 text-sm"}
                     />
                 ))}
                 {anyChosen && (
-                    <Button
-                        variant={"ghost"}
-                        size={"sm"}
-                        className={"shrink-0"}
-                        onClick={() => onChange({ ...filter, tags: [], ingredients: [] })}
-                    >
+                    <Button variant={"ghost"} size={"sm"} className={"shrink-0"} onClick={() => onChange(NO_FILTER)}>
                         {t("button.reset-all")}
                     </Button>
                 )}
             </div>
         </div>
-    );
-}
-
-/**
- * A chosen filter value with a button to remove it
- */
-function Chip(props: {
-    /** The value's name */
-    name: string;
-    /** Its colour */
-    variant: VariantProps<typeof badgeVariants>["variant"];
-    /** Remove the value from the filter */
-    onRemove: () => void;
-    /** Accessible name of the remove button */
-    removeLabel: string;
-}) {
-    return (
-        <Badge variant={props.variant} className={"h-7 shrink-0 gap-1 rounded-full ps-3 pe-1 text-sm"}>
-            {props.name}
-            <button
-                type={"button"}
-                aria-label={props.removeLabel}
-                onClick={props.onRemove}
-                className={"rounded-full p-0.5 hover:opacity-70"}
-            >
-                <XIcon />
-            </button>
-        </Badge>
     );
 }

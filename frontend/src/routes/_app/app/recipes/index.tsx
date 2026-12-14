@@ -8,8 +8,7 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { RecipeCard } from "@/components/recipe-card.tsx";
 import { RecipeFilters } from "@/components/recipe-filters.tsx";
 import { useGetAllIngredients, useGetAllRecipes, useGetAllTags } from "@/api/generated/endpoints";
-import { filterRecipes, NO_FILTER, type RecipeFilter } from "@/utils/recipe-filter.ts";
-import { parseRecipeListSearch } from "@/utils/recipe-list-link.ts";
+import { filterRecipes, NO_FILTER, parseRecipeListSearch, type RecipeFilter } from "@/utils/recipe-filter.ts";
 
 /**
  * The recipe list: every recipe as a card, narrowed by the search, tag and ingredient filters in the URL
@@ -19,11 +18,7 @@ export function RecipeList() {
     const [tg] = useTranslation();
     const navigate = useNavigate();
 
-    const search = Route.useSearch();
-    const filter = React.useMemo<RecipeFilter>(
-        () => ({ search: search.search ?? "", tags: search.tags ?? [], ingredients: search.ingredients ?? [] }),
-        [search],
-    );
+    const filter = Route.useSearch();
 
     const { data: recipes = [] } = useGetAllRecipes({ query: { select: (res) => res.list } });
     const { data: tags = [] } = useGetAllTags({ query: { select: (res) => res.list } });
@@ -52,8 +47,8 @@ export function RecipeList() {
                         <EmptyMedia variant={"icon"}>
                             <CookingPotIcon />
                         </EmptyMedia>
-                        <EmptyTitle>{t("empty.no-recipes")}</EmptyTitle>
-                        <EmptyDescription>{t("empty.no-recipes-description")}</EmptyDescription>
+                        <EmptyTitle>{t("heading.no-recipes")}</EmptyTitle>
+                        <EmptyDescription>{t("description.no-recipes")}</EmptyDescription>
                     </EmptyHeader>
                     <EmptyContent>
                         <Link to={"/app/recipes/create"} className={buttonVariants()}>

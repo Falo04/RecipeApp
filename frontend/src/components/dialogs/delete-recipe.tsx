@@ -1,4 +1,5 @@
 import { useDeleteRecipe } from "@/api/generated/endpoints";
+import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
@@ -15,19 +16,13 @@ export type DeleteRecipeDialogProps = {
 };
 
 /**
- * Dialog to delete a recipe
+ * Dialog to delete a recipe; on success it opens the recipe list
  */
 export function DeleteRecipeDialog(props: DeleteRecipeDialogProps) {
     const [t] = useTranslation("recipe");
     const [tg] = useTranslation();
-    const deleteRecipeMutation = useDeleteRecipe();
-
-    const deleteRecipe = async () => {
-        await deleteRecipeMutation.mutateAsync({ recipeUuid: props.recipe_uuid });
-        toast.success(t("toast.deleted-success"));
-        props.onClose();
-        return;
-    };
+    const navigate = useNavigate();
+    const deleteRecipe = useDeleteRecipe();
 
     return (
         <Dialog open={true} onOpenChange={props.onClose}>
@@ -42,7 +37,21 @@ export function DeleteRecipeDialog(props: DeleteRecipeDialogProps) {
                     <Button variant="secondary" onClick={() => props.onClose()}>
                         {tg("button.close")}
                     </Button>
-                    <Button variant="destructive" onClick={async () => await deleteRecipe()}>
+                    <Button
+                        variant="destructive"
+                        onClick={() =>
+                            deleteRecipe.mutate(
+                                { recipeUuid: props.recipe_uuid },
+                                {
+                                    onSuccess: async () => {
+                                        toast.success(t("toast.deleted-success"));
+                                        props.onClose();
+                                        await navigate({ to: "/app/recipes" });
+                                    },
+                                },
+                            )
+                        }
+                    >
                         {t("button.delete")}
                     </Button>
                 </DialogFooter>

@@ -24,6 +24,14 @@ const PASTA: FullRecipe = {
 };
 
 describe("RecipeDetailContent", () => {
+    it("shows the tags first, then the description", async () => {
+        renderApp(<RecipeDetailContent recipe={PASTA} />);
+
+        const tag = await screen.findByRole("link", { name: "Quick" });
+        const description = screen.getByText("Quick tomato pasta");
+        expect(tag.compareDocumentPosition(description) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
     it("links each tag to the recipe list filtered by it", async () => {
         renderApp(<RecipeDetailContent recipe={PASTA} />);
 

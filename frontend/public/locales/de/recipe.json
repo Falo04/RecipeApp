@@ -1,8 +1,7 @@
 {
     "accessibility": {
         "filters": "Filter",
-        "form-steps": "Schritte des Rezeptformulars",
-        "remove-tag": "Tag {{name}} entfernen"
+        "form-steps": "Schritte des Rezeptformulars"
     },
     "button": {
         "add-ingredient": "Zutat hinzuf\u00fcgen",
@@ -23,15 +22,15 @@
         "update": "Rezept aktualisieren"
     },
     "description": {
-        "no-matches": "Versuche eine andere Suche oder weniger Filter."
+        "form-general": "Allgemeine Informationen angeben",
+        "form-ingredients": "Zutaten f\u00fcr das Rezept hinzuf\u00fcgen",
+        "form-steps": "Anleitungsschritte f\u00fcr das Rezept hinzuf\u00fcgen",
+        "no-matches": "Versuche eine andere Suche oder weniger Filter.",
+        "no-recipes": "Du hast noch keine Rezepte gespeichert. Erstelle dein erstes Rezept, um loszulegen."
     },
     "dialog": {
         "delete-description": "M\u00f6chtest du dieses Rezept wirklich l\u00f6schen? Diese Aktion kann nicht r\u00fcckg\u00e4ngig gemacht werden.",
         "delete-title": "Rezept l\u00f6schen"
-    },
-    "empty": {
-        "no-recipes": "Noch keine Rezepte",
-        "no-recipes-description": "Du hast noch keine Rezepte gespeichert. Erstelle dein erstes Rezept, um loszulegen."
     },
     "error": {
         "description-required": "Eine Beschreibung f\u00fcr das Rezept ist erforderlich",
@@ -48,9 +47,13 @@
     "heading": {
         "create": "Rezept erstellen",
         "create-description": "",
+        "form-general": "Allgemeine Informationen",
+        "form-ingredients": "Zutaten",
+        "form-steps": "Anleitung",
         "ingredients": "Zutaten",
         "ingredients-title": "Gib deine Zutaten ein",
         "no-matches": "Keine passenden Rezepte",
+        "no-recipes": "Noch keine Rezepte",
         "overview-title": "Rezepte",
         "recipe": "Rezept: {{object}}",
         "step-title": "Gib deine Schritte ein",
@@ -71,14 +74,6 @@
         "step": "Schritt",
         "tags-empty": "Keine Tags gefunden",
         "unit": "Einheit"
-    },
-    "stepper": {
-        "ingredients-description": "Zutaten f\u00fcr das Rezept hinzuf\u00fcgen",
-        "ingredients-title": "Zutaten",
-        "meta-description": "Allgemeine Informationen angeben",
-        "meta-title": "Allgemeine Informationen",
-        "steps-description": "Anleitungsschritte f\u00fcr das Rezept hinzuf\u00fcgen",
-        "steps-title": "Anleitung"
     },
     "toast": {
         "created-success": "Rezept wurde erfolgreich erstellt",
