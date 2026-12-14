@@ -15,6 +15,14 @@ predates a rule stays as it is until a change touches it.
   second sentence. This covers UI strings, comments and doc comments; the em dash (—)
   and the parenthetical en dash (–) are out. Number ranges keep the en dash ("5–20 €").
 
+## Code shape
+
+- **Helpers**: write logic inline where it is used. A small helper used once or
+  twice is a finding: inline it. Extract a utility function only once the same
+  logic is needed in more than a few places, or when it is a real unit worth its
+  own tests (e.g. filtering, parsing). Reading one feature must not mean hopping
+  through a chain of tiny one-line wrappers across files.
+
 ## Rust
 
 - **Docs**: services set `#![warn(missing_docs)]`; `just doc` fails on broken
