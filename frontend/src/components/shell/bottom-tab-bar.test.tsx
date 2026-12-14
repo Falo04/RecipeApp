@@ -27,6 +27,16 @@ describe("BottomTabBar", () => {
         expect(recipes.getAttribute("aria-current")).toBeNull();
     });
 
+    it.each(["/app/recipes/create", "/app/recipes/1234/update"])(
+        "makes way for the full-screen recipe form on %s",
+        async (path) => {
+            const { router } = renderApp(<BottomTabBar />, path);
+
+            await router.load();
+            expect(screen.queryByRole("navigation", { name: "Main navigation" })).toBeNull();
+        },
+    );
+
     it("leads to each section's landing page", async () => {
         renderApp(<BottomTabBar />, "/app/tags");
 

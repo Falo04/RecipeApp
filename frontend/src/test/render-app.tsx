@@ -6,6 +6,8 @@ import i18next from "i18next";
 import { I18nextProvider, initReactI18next } from "react-i18next";
 import { getGetMeQueryKey, type SimpleUser } from "@/api/generated/endpoints.ts";
 import translation from "../../public/locales/en/translation.json";
+import recipe from "../../public/locales/en/recipe.json";
+import tag from "../../public/locales/en/tag.json";
 
 /** The account the rendered app is logged in as */
 export const TEST_ACCOUNT: SimpleUser = {
@@ -15,7 +17,7 @@ export const TEST_ACCOUNT: SimpleUser = {
 };
 
 /**
- * Render `ui` as the only page of a router, logged in as {@link TEST_ACCOUNT}, with the English general namespace
+ * Render `ui` as the only page of a router, logged in as {@link TEST_ACCOUNT}, with the English general, recipe and tag namespaces
  *
  * @param ui what every path of the router shows
  * @param path where the router starts
@@ -28,7 +30,7 @@ export function renderApp(ui: React.ReactNode, path: string = "/") {
     const i18n = i18next.createInstance();
     void i18n.use(initReactI18next).init({
         lng: "en",
-        resources: { en: { translation } },
+        resources: { en: { translation, recipe, tag } },
         initAsync: false,
         interpolation: { escapeValue: false },
     });
