@@ -26,7 +26,7 @@ export const APP_NAV: ReadonlyArray<NavEntry> = [
         label: "menu.recipes",
         Icon: BookText,
         to: "/app/recipes",
-        link: { to: "/app/recipes", search: { page: 1, search: "" } },
+        link: { to: "/app/recipes", search: {} },
     },
     {
         id: "tags",

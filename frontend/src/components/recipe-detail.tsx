@@ -6,7 +6,7 @@ import type { FullRecipe } from "@/api/generated/endpoints.ts";
 import { Badge, type badgeVariants } from "@/components/ui/badge.tsx";
 import { Subheading } from "@/components/ui/heading.tsx";
 import { Text } from "@/components/ui/text.tsx";
-import type { PageLink } from "@/components/shell/page-link.ts";
+import { recipesWithTag } from "@/utils/recipe-list-link.ts";
 import { cn } from "@/utils/utils.ts";
 
 /**
@@ -16,16 +16,6 @@ export type RecipeDetailContentProps = {
     /** The recipe to show */
     recipe: FullRecipe;
 };
-
-/**
- * The recipe list filtered by one tag
- *
- * @param tagUuid the tag to filter by
- * @returns the link to spread onto a `Link`
- */
-export function recipesTagged(tagUuid: string): PageLink {
-    return { to: "/app/recipes", search: { tags: [tagUuid] } as unknown as PageLink["search"] };
-}
 
 /** The parts of a recipe the mobile switch chooses between */
 type Section = "ingredients" | "steps";
@@ -65,7 +55,7 @@ export function RecipeDetailContent(props: RecipeDetailContentProps) {
             {recipe.tags.length > 0 && (
                 <div className={"flex flex-wrap gap-2"}>
                     {recipe.tags.map((tag) => (
-                        <Link key={tag.uuid} {...recipesTagged(tag.uuid)}>
+                        <Link key={tag.uuid} {...recipesWithTag(tag.uuid)}>
                             <Badge variant={tag.color.toLowerCase() as VariantProps<typeof badgeVariants>["variant"]}>
                                 {tag.name}
                             </Badge>

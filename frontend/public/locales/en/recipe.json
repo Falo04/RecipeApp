@@ -1,16 +1,26 @@
 {
+    "accessibility": {
+        "filters": "Filters"
+    },
     "button": {
         "add-ingredient": "Add Ingredient",
         "add-step": "Add Step",
         "add-tags": "Add Tags",
         "back": "Back",
-        "copy": "Copy",
         "create": "Create Recipe",
         "create-short": "Add",
         "delete": "Delete",
         "edit": "Edit",
+        "ingredients": "Ingredients",
+        "manage-tags": "Manage tags",
         "next": "Next",
+        "reset-all": "Reset all",
+        "reset-filters": "Reset filters",
+        "tags": "Tags",
         "update": "Update Recipe"
+    },
+    "description": {
+        "no-matches": "Try a different search or fewer filters."
     },
     "dialog": {
         "delete-description": "Are you sure you want to delete this recipe? This action cannot be undone.",
@@ -31,19 +41,13 @@
         "step-length-zero": "Step cannot be empty",
         "too-long": "Input is too long, it must be 255 characters or fewer"
     },
-    "filter": {
-        "grid": "Grid",
-        "layout": "Layout",
-        "table": "Table",
-        "view": "View"
-    },
     "heading": {
         "create": "Create Recipe",
         "create-description": "",
         "ingredients": "Ingredients",
         "ingredients-title": "Enter Your Ingredients",
-        "overview-description": "General information about the recipe",
-        "overview-title": "Recipe Overview",
+        "no-matches": "No matching recipes",
+        "overview-title": "Recipes",
         "recipe": "Recipe: {{object}}",
         "step-title": "Enter Your Steps",
         "steps": "Steps",
@@ -51,7 +55,7 @@
         "update-description": ""
     },
     "label": {
-        "placeholder": "Enter a value"
+        "search-recipes": "Search recipes"
     },
     "placeholder": {
         "amount": "Amount",

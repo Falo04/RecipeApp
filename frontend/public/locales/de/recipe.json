@@ -1,16 +1,26 @@
 {
+    "accessibility": {
+        "filters": "Filter"
+    },
     "button": {
         "add-ingredient": "Zutat hinzuf\u00fcgen",
         "add-step": "Schritt hinzuf\u00fcgen",
         "add-tags": "Tags hinzuf\u00fcgen",
         "back": "Zur\u00fcck",
-        "copy": "Kopieren",
         "create": "Rezept erstellen",
         "create-short": "Hinzuf\u00fcgen",
         "delete": "L\u00f6schen",
         "edit": "Bearbeiten",
+        "ingredients": "Zutaten",
+        "manage-tags": "Tags verwalten",
         "next": "Weiter",
+        "reset-all": "Alle zur\u00fccksetzen",
+        "reset-filters": "Filter zur\u00fccksetzen",
+        "tags": "Tags",
         "update": "Rezept aktualisieren"
+    },
+    "description": {
+        "no-matches": "Versuche eine andere Suche oder weniger Filter."
     },
     "dialog": {
         "delete-description": "M\u00f6chtest du dieses Rezept wirklich l\u00f6schen? Diese Aktion kann nicht r\u00fcckg\u00e4ngig gemacht werden.",
@@ -31,19 +41,13 @@
         "step-length-zero": "Einzelschritt darf nicht leer sein",
         "too-long": "Die Eingabe ist zu lang. Maximal 255 Zeichen erlaubt"
     },
-    "filter": {
-        "grid": "Raster",
-        "layout": "Layout",
-        "table": "Tabelle",
-        "view": "Ansicht"
-    },
     "heading": {
         "create": "Rezept erstellen",
         "create-description": "",
         "ingredients": "Zutaten",
         "ingredients-title": "Gib deine Zutaten ein",
-        "overview-description": "Allgemeine Informationen zum Rezept",
-        "overview-title": "Rezept\u00fcbersicht",
+        "no-matches": "Keine passenden Rezepte",
+        "overview-title": "Rezepte",
         "recipe": "Rezept: {{object}}",
         "step-title": "Gib deine Schritte ein",
         "steps": "Schritte",
@@ -51,7 +55,7 @@
         "update-description": ""
     },
     "label": {
-        "placeholder": "Wert eingeben"
+        "search-recipes": "Rezepte suchen"
     },
     "placeholder": {
         "amount": "Menge",

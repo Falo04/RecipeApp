@@ -34,7 +34,7 @@ export function UpdateRecipe() {
         <HeadingLayout
             back={{ to: "/app/recipes/$recipeId", params: { recipeId: recipe.uuid } }}
             breadcrumbs={[
-                { label: tg("menu.recipes"), href: "/app/recipes", search: { page: 1, search: "" } },
+                { label: tg("menu.recipes"), href: "/app/recipes", search: {} },
                 { label: recipe.name, href: "/app/recipes/$recipeId", params: { recipeId: recipe.uuid } },
                 { label: t("button.edit") },
             ]}

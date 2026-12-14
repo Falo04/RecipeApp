@@ -13,15 +13,12 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppAppAccountIndexRouteImport } from './routes/_app/app/account/index'
-import { Route as AppAppIngredientsIndexRouteImport } from './routes/_app/app/ingredients/index'
 import { Route as AppAppRecipesIndexRouteImport } from './routes/_app/app/recipes/index'
 import { Route as AppAppRecipesCreateRouteImport } from './routes/_app/app/recipes/create'
 import { Route as AppAppTagsIndexRouteImport } from './routes/_app/app/tags/index'
 import { Route as AppAppRecipesRecipeIdRecipesRouteImport } from './routes/_app/app/recipes/$recipeId/_recipes'
-import { Route as AppAppTagsTagIdTagRouteImport } from './routes/_app/app/tags/$tagId/_tag'
 import { Route as AppAppRecipesRecipeIdRecipesIndexRouteImport } from './routes/_app/app/recipes/$recipeId/_recipes/index'
 import { Route as AppAppRecipesRecipeIdRecipesUpdateRouteImport } from './routes/_app/app/recipes/$recipeId/_recipes/update'
-import { Route as AppAppTagsTagIdTagIndexRouteImport } from './routes/_app/app/tags/$tagId/_tag/index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,11 +37,6 @@ const LoginRoute = LoginRouteImport.update({
 const AppAppAccountIndexRoute = AppAppAccountIndexRouteImport.update({
   id: '/app/account/',
   path: '/app/account/',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppAppIngredientsIndexRoute = AppAppIngredientsIndexRouteImport.update({
-  id: '/app/ingredients/',
-  path: '/app/ingredients/',
   getParentRoute: () => AppRoute,
 } as any)
 const AppAppRecipesIndexRoute = AppAppRecipesIndexRouteImport.update({
@@ -68,11 +60,6 @@ const AppAppRecipesRecipeIdRecipesRoute =
     path: '/app/recipes/$recipeId',
     getParentRoute: () => AppRoute,
   } as any)
-const AppAppTagsTagIdTagRoute = AppAppTagsTagIdTagRouteImport.update({
-  id: '/app/tags/$tagId/_tag',
-  path: '/app/tags/$tagId',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppAppRecipesRecipeIdRecipesIndexRoute =
   AppAppRecipesRecipeIdRecipesIndexRouteImport.update({
     id: '/',
@@ -85,37 +72,27 @@ const AppAppRecipesRecipeIdRecipesUpdateRoute =
     path: '/update',
     getParentRoute: () => AppAppRecipesRecipeIdRecipesRoute,
   } as any)
-const AppAppTagsTagIdTagIndexRoute = AppAppTagsTagIdTagIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AppAppTagsTagIdTagRoute,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/app/recipes/create': typeof AppAppRecipesCreateRoute
   '/app/account/': typeof AppAppAccountIndexRoute
-  '/app/ingredients/': typeof AppAppIngredientsIndexRoute
   '/app/recipes/': typeof AppAppRecipesIndexRoute
   '/app/tags/': typeof AppAppTagsIndexRoute
   '/app/recipes/$recipeId': typeof AppAppRecipesRecipeIdRecipesRouteWithChildren
-  '/app/tags/$tagId': typeof AppAppTagsTagIdTagRouteWithChildren
   '/app/recipes/$recipeId/update': typeof AppAppRecipesRecipeIdRecipesUpdateRoute
   '/app/recipes/$recipeId/': typeof AppAppRecipesRecipeIdRecipesIndexRoute
-  '/app/tags/$tagId/': typeof AppAppTagsTagIdTagIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/app/recipes/create': typeof AppAppRecipesCreateRoute
   '/app/account': typeof AppAppAccountIndexRoute
-  '/app/ingredients': typeof AppAppIngredientsIndexRoute
   '/app/recipes': typeof AppAppRecipesIndexRoute
   '/app/tags': typeof AppAppTagsIndexRoute
   '/app/recipes/$recipeId/update': typeof AppAppRecipesRecipeIdRecipesUpdateRoute
   '/app/recipes/$recipeId': typeof AppAppRecipesRecipeIdRecipesIndexRoute
-  '/app/tags/$tagId': typeof AppAppTagsTagIdTagIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -124,14 +101,11 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/_app/app/recipes/create': typeof AppAppRecipesCreateRoute
   '/_app/app/account/': typeof AppAppAccountIndexRoute
-  '/_app/app/ingredients/': typeof AppAppIngredientsIndexRoute
   '/_app/app/recipes/': typeof AppAppRecipesIndexRoute
   '/_app/app/tags/': typeof AppAppTagsIndexRoute
   '/_app/app/recipes/$recipeId/_recipes': typeof AppAppRecipesRecipeIdRecipesRouteWithChildren
-  '/_app/app/tags/$tagId/_tag': typeof AppAppTagsTagIdTagRouteWithChildren
   '/_app/app/recipes/$recipeId/_recipes/update': typeof AppAppRecipesRecipeIdRecipesUpdateRoute
   '/_app/app/recipes/$recipeId/_recipes/': typeof AppAppRecipesRecipeIdRecipesIndexRoute
-  '/_app/app/tags/$tagId/_tag/': typeof AppAppTagsTagIdTagIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -140,26 +114,21 @@ export interface FileRouteTypes {
     | '/login'
     | '/app/recipes/create'
     | '/app/account/'
-    | '/app/ingredients/'
     | '/app/recipes/'
     | '/app/tags/'
     | '/app/recipes/$recipeId'
-    | '/app/tags/$tagId'
     | '/app/recipes/$recipeId/update'
     | '/app/recipes/$recipeId/'
-    | '/app/tags/$tagId/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/login'
     | '/app/recipes/create'
     | '/app/account'
-    | '/app/ingredients'
     | '/app/recipes'
     | '/app/tags'
     | '/app/recipes/$recipeId/update'
     | '/app/recipes/$recipeId'
-    | '/app/tags/$tagId'
   id:
     | '__root__'
     | '/'
@@ -167,14 +136,11 @@ export interface FileRouteTypes {
     | '/login'
     | '/_app/app/recipes/create'
     | '/_app/app/account/'
-    | '/_app/app/ingredients/'
     | '/_app/app/recipes/'
     | '/_app/app/tags/'
     | '/_app/app/recipes/$recipeId/_recipes'
-    | '/_app/app/tags/$tagId/_tag'
     | '/_app/app/recipes/$recipeId/_recipes/update'
     | '/_app/app/recipes/$recipeId/_recipes/'
-    | '/_app/app/tags/$tagId/_tag/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -213,13 +179,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAppAccountIndexRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/app/ingredients/': {
-      id: '/_app/app/ingredients/'
-      path: '/app/ingredients'
-      fullPath: '/app/ingredients/'
-      preLoaderRoute: typeof AppAppIngredientsIndexRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/app/recipes/': {
       id: '/_app/app/recipes/'
       path: '/app/recipes'
@@ -248,13 +207,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAppRecipesRecipeIdRecipesRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/app/tags/$tagId/_tag': {
-      id: '/_app/app/tags/$tagId/_tag'
-      path: '/app/tags/$tagId'
-      fullPath: '/app/tags/$tagId'
-      preLoaderRoute: typeof AppAppTagsTagIdTagRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/app/recipes/$recipeId/_recipes/': {
       id: '/_app/app/recipes/$recipeId/_recipes/'
       path: '/'
@@ -268,13 +220,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/app/recipes/$recipeId/update'
       preLoaderRoute: typeof AppAppRecipesRecipeIdRecipesUpdateRouteImport
       parentRoute: typeof AppAppRecipesRecipeIdRecipesRoute
-    }
-    '/_app/app/tags/$tagId/_tag/': {
-      id: '/_app/app/tags/$tagId/_tag/'
-      path: '/'
-      fullPath: '/app/tags/$tagId/'
-      preLoaderRoute: typeof AppAppTagsTagIdTagIndexRouteImport
-      parentRoute: typeof AppAppTagsTagIdTagRoute
     }
   }
 }
@@ -297,36 +242,21 @@ const AppAppRecipesRecipeIdRecipesRouteWithChildren =
     AppAppRecipesRecipeIdRecipesRouteChildren,
   )
 
-interface AppAppTagsTagIdTagRouteChildren {
-  AppAppTagsTagIdTagIndexRoute: typeof AppAppTagsTagIdTagIndexRoute
-}
-
-const AppAppTagsTagIdTagRouteChildren: AppAppTagsTagIdTagRouteChildren = {
-  AppAppTagsTagIdTagIndexRoute: AppAppTagsTagIdTagIndexRoute,
-}
-
-const AppAppTagsTagIdTagRouteWithChildren =
-  AppAppTagsTagIdTagRoute._addFileChildren(AppAppTagsTagIdTagRouteChildren)
-
 interface AppRouteChildren {
   AppAppRecipesCreateRoute: typeof AppAppRecipesCreateRoute
   AppAppAccountIndexRoute: typeof AppAppAccountIndexRoute
-  AppAppIngredientsIndexRoute: typeof AppAppIngredientsIndexRoute
   AppAppRecipesIndexRoute: typeof AppAppRecipesIndexRoute
   AppAppTagsIndexRoute: typeof AppAppTagsIndexRoute
   AppAppRecipesRecipeIdRecipesRoute: typeof AppAppRecipesRecipeIdRecipesRouteWithChildren
-  AppAppTagsTagIdTagRoute: typeof AppAppTagsTagIdTagRouteWithChildren
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppAppRecipesCreateRoute: AppAppRecipesCreateRoute,
   AppAppAccountIndexRoute: AppAppAccountIndexRoute,
-  AppAppIngredientsIndexRoute: AppAppIngredientsIndexRoute,
   AppAppRecipesIndexRoute: AppAppRecipesIndexRoute,
   AppAppTagsIndexRoute: AppAppTagsIndexRoute,
   AppAppRecipesRecipeIdRecipesRoute:
     AppAppRecipesRecipeIdRecipesRouteWithChildren,
-  AppAppTagsTagIdTagRoute: AppAppTagsTagIdTagRouteWithChildren,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

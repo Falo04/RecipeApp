@@ -5,12 +5,15 @@
         "back": "Back",
         "main-navigation": "Main navigation",
         "open-menu": "Open menu",
-        "remove": "Remove"
+        "remove": "Remove",
+        "remove-entry": "Remove {{name}}"
     },
     "button": {
         "account": "Account",
         "close": "Close",
-        "logout": "Log out"
+        "logout": "Log out",
+        "show-recipes_one": "Show {{count}} recipe",
+        "show-recipes_other": "Show {{count}} recipes"
     },
     "empty": {
         "none": "None"
@@ -23,13 +26,14 @@
         "description": "Description",
         "name": "Name",
         "next": "Next Page",
+        "nothing-found": "Nothing found",
         "prev": "Previous Page",
+        "search": "Search",
         "steps": "Step"
     },
     "menu": {
         "app-title": "Taverna",
         "dashboard": "Dashboard",
-        "ingredients": "Ingredients",
         "recipes": "Recipes",
         "tags": "Tags"
     },

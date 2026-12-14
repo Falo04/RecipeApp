@@ -8,7 +8,7 @@ import { CreateTagDialog } from "@/components/dialogs/create-tag.tsx";
 import { DeleteTagDialog } from "@/components/dialogs/delete-tag.tsx";
 import { EditTagDialog } from "@/components/dialogs/edit-tag.tsx";
 import HeadingLayout from "@/components/layouts/heading-layout.tsx";
-import type { PageLink } from "@/components/shell/page-link.ts";
+import { recipesWithTag } from "@/utils/recipe-list-link.ts";
 import { Badge, type badgeVariants } from "@/components/ui/badge.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import {
@@ -109,7 +109,7 @@ export function TagsPage() {
  */
 function TagRow(props: { tag: SimpleTag; recipeCount: number; onEdit: () => void; onDelete: () => void }) {
     const [t] = useTranslation("tag");
-    const recipes = { to: "/app/recipes", search: { tags: [props.tag.uuid] } } as unknown as PageLink;
+    const recipes = recipesWithTag(props.tag.uuid);
 
     return (
         <li className={"flex items-center gap-1 pr-2"}>

@@ -21,9 +21,9 @@ export function CreateRecipe() {
 
     return (
         <HeadingLayout
-            back={{ to: "/app/recipes", search: { page: 1, search: "" } }}
+            back={{ to: "/app/recipes", search: {} }}
             breadcrumbs={[
-                { label: tg("menu.recipes"), href: "/app/recipes", search: { page: 1, search: "" } },
+                { label: tg("menu.recipes"), href: "/app/recipes", search: {} },
                 { label: t("heading.create") },
             ]}
             heading={t("heading.create")}
@@ -35,7 +35,7 @@ export function CreateRecipe() {
                     onClick={() =>
                         navigate({
                             to: "/app/recipes",
-                            search: { page: 1, search: "" },
+                            search: {},
                         })
                     }
                 >

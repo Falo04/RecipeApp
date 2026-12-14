@@ -15,10 +15,10 @@ import {
 } from "@/components/ui/dropdown-menu.tsx";
 import { DeleteRecipeDialog } from "@/components/dialogs/delete-recipe.tsx";
 import { RecipeDetailContent } from "@/components/recipe-detail.tsx";
-import type { PageLink } from "@/components/shell/page-link.ts";
+import { recipeListLink } from "@/utils/recipe-list-link.ts";
 
 /** The recipe list, where Back and a deleted recipe lead */
-const RECIPE_LIST = { to: "/app/recipes", search: { page: 1, search: "" } } satisfies PageLink;
+const RECIPE_LIST = recipeListLink();
 
 /**
  * Whether a recipe that was shown before can no longer be loaded because it was deleted, here or elsewhere

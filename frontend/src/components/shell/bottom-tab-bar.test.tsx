@@ -31,6 +31,6 @@ describe("BottomTabBar", () => {
         renderApp(<BottomTabBar />, "/app/tags");
 
         const [recipes] = await tabs();
-        expect(recipes.getAttribute("href")).toBe("/app/recipes?page=1&search=");
+        expect(recipes.getAttribute("href")).toBe("/app/recipes");
     });
 });

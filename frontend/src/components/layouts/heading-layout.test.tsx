@@ -24,17 +24,17 @@ describe("HeadingLayout on a top-level page", () => {
 
 describe("HeadingLayout on a sub-page", () => {
     it("links back to the given page", async () => {
-        renderApp(<HeadingLayout heading={"Pasta"} back={{ to: "/app/recipes", search: { page: 1, search: "" } }} />);
+        renderApp(<HeadingLayout heading={"Pasta"} back={{ to: "/app/recipes", search: {} }} />);
 
         const back = await screen.findByRole("link", { name: "Back" });
-        expect(back.getAttribute("href")).toBe("/app/recipes?page=1&search=");
+        expect(back.getAttribute("href")).toBe("/app/recipes");
     });
 
     it("shows the title and the actions next to it", async () => {
         renderApp(
             <HeadingLayout
                 heading={"Pasta"}
-                back={{ to: "/app/recipes", search: { page: 1, search: "" } }}
+                back={{ to: "/app/recipes", search: {} }}
                 headingChildren={<button>More</button>}
             />,
         );
@@ -45,7 +45,7 @@ describe("HeadingLayout on a sub-page", () => {
     });
 
     it("leaves the avatar to the top-level pages", async () => {
-        renderApp(<HeadingLayout heading={"Pasta"} back={{ to: "/app/recipes", search: { page: 1, search: "" } }} />);
+        renderApp(<HeadingLayout heading={"Pasta"} back={{ to: "/app/recipes", search: {} }} />);
 
         await screen.findByRole("link", { name: "Back" });
         expect(screen.queryByRole("button", { name: "Account menu" })).toBeNull();

@@ -36,7 +36,7 @@ export function AccountPage(props: AccountPageProps) {
 
     return (
         <HeadingLayout
-            back={{ to: "/app/recipes", search: { page: 1, search: "" } }}
+            back={{ to: "/app/recipes", search: {} }}
             heading={t("heading.title")}
             breadcrumbs={[{ label: tg("button.account") }]}
         >
