@@ -44,13 +44,13 @@ export function AppSidebar() {
                 <SidebarGroup>
                     <SidebarGroupContent>
                         <SidebarMenu>
-                            {APP_NAV.map(({ id, label, Icon, to, link }) => {
+                            {APP_NAV.map(({ id, label, Icon, to }) => {
                                 const isActive = isNavActive(pathname, to);
                                 return (
                                     <SidebarMenuItem key={id}>
                                         <SidebarMenuButton
                                             isActive={isActive}
-                                            render={<Link {...link} aria-current={isActive ? "page" : undefined} />}
+                                            render={<Link to={to} aria-current={isActive ? "page" : undefined} />}
                                             className={
                                                 "[&_svg]:text-muted-foreground h-9 gap-3 rounded-lg px-2 font-medium [&_svg]:size-5! hover:[&_svg]:text-current data-active:[&_svg]:text-current"
                                             }

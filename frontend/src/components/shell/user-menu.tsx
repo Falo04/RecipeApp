@@ -1,8 +1,9 @@
 import type React from "react";
-import { Link } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { ChevronsUpDownIcon, LogOutIcon, UserRoundIcon } from "lucide-react";
-import { useGetMe } from "@/api/generated/endpoints.ts";
+import { useGetMe, useLogout } from "@/api/generated/endpoints.ts";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -12,7 +13,6 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu.tsx";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar.tsx";
-import { useSignOut } from "@/hooks/use-sign-out.ts";
 import { initials } from "@/utils/initials.ts";
 import { cn } from "@/utils/utils.ts";
 
@@ -34,18 +34,6 @@ export function UserAvatar(props: { name: string; email: string; className?: str
 }
 
 /**
- * Name and email of the account, stacked
- */
-function UserIdentity(props: { name: string; email: string }) {
-    return (
-        <span className={"grid min-w-0 flex-1 text-left text-sm leading-tight"}>
-            <span className={"truncate font-medium"}>{props.name}</span>
-            <span className={"text-muted-foreground truncate text-xs"}>{props.email}</span>
-        </span>
-    );
-}
-
-/**
  * The properties for {@link UserMenu}
  */
 export type UserMenuProps = {
@@ -59,9 +47,18 @@ export type UserMenuProps = {
 export function UserMenu(props: UserMenuProps) {
     const [tg] = useTranslation();
     const { data: account } = useGetMe();
-    const signOut = useSignOut();
+    const navigate = useNavigate();
+    const queryClient = useQueryClient();
+    const logout = useLogout();
 
     if (!account) return null;
+
+    const identity = (
+        <span className={"grid min-w-0 flex-1 text-left text-sm leading-tight"}>
+            <span className={"truncate font-medium"}>{account.name}</span>
+            <span className={"text-muted-foreground truncate text-xs"}>{account.email}</span>
+        </span>
+    );
 
     const menu = (trigger: React.ReactElement, side: "bottom" | "right" | "top") => (
         <DropdownMenu modal={false}>
@@ -69,7 +66,7 @@ export function UserMenu(props: UserMenuProps) {
             <DropdownMenuContent side={side} align={"end"} className={"w-60"}>
                 <div className={"flex items-center gap-2 px-1.5 py-1.5"}>
                     <UserAvatar name={account.name} email={account.email} />
-                    <UserIdentity name={account.name} email={account.email} />
+                    {identity}
                 </div>
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
@@ -77,7 +74,13 @@ export function UserMenu(props: UserMenuProps) {
                         <UserRoundIcon />
                         {tg("button.account")}
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => signOut()}>
+                    <DropdownMenuItem
+                        onClick={async () => {
+                            await logout.mutateAsync();
+                            queryClient.clear();
+                            await navigate({ to: "/" });
+                        }}
+                    >
                         <LogOutIcon />
                         {tg("button.logout")}
                     </DropdownMenuItem>
@@ -101,7 +104,7 @@ export function UserMenu(props: UserMenuProps) {
                 {menu(
                     <SidebarMenuButton size={"lg"} className={"aria-expanded:bg-sidebar-accent"}>
                         <UserAvatar name={account.name} email={account.email} className={"rounded-lg"} />
-                        <UserIdentity name={account.name} email={account.email} />
+                        {identity}
                         <ChevronsUpDownIcon className={"ml-auto size-4"} />
                     </SidebarMenuButton>,
                     "right",

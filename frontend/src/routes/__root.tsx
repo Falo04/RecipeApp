@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import { Heading } from "@/components/ui/heading.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { Text } from "@/components/ui/text.tsx";
+import type { ThemeController } from "@/theme.ts";
 
 /**
  * The root error component
@@ -42,6 +43,8 @@ function ErrorComponent(props: ErrorComponentProps) {
 export type RouterContext = {
     /** The client caching every api request */
     queryClient: QueryClient;
+    /** The running theme the account page switches */
+    theme: ThemeController;
 };
 
 export const Route = createRootRouteWithContext<RouterContext>()({

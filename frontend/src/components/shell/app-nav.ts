@@ -1,5 +1,4 @@
 import { BookText, type LucideIcon, TagIcon } from "lucide-react";
-import type { PageLink } from "@/components/shell/page-link.ts";
 
 /**
  * One top-level section of the app, shown as a bottom tab on mobile and a sidebar entry on desktop
@@ -11,10 +10,8 @@ export type NavEntry = {
     label: string;
     /** Icon shown next to (sidebar) or above (tab bar) the label */
     Icon: LucideIcon;
-    /** Path of the section; every page below it counts as part of the section */
-    to: string;
-    /** Link to the section's landing page */
-    link: PageLink;
+    /** Path of the section's landing page; every page below it counts as part of the section */
+    to: "/app/recipes" | "/app/tags";
 };
 
 /**
@@ -26,14 +23,12 @@ export const APP_NAV: ReadonlyArray<NavEntry> = [
         label: "menu.recipes",
         Icon: BookText,
         to: "/app/recipes",
-        link: { to: "/app/recipes", search: {} },
     },
     {
         id: "tags",
         label: "menu.tags",
         Icon: TagIcon,
         to: "/app/tags",
-        link: { to: "/app/tags" },
     },
 ];
 

@@ -19,7 +19,7 @@ function lightSystemTheme() {
 
 describe("AccountPage", () => {
     it("shows the logged-in user's name and email", async () => {
-        renderApp(<AccountPage theme={lightSystemTheme().theme} />, "/app/account");
+        renderApp(<AccountPage />, "/app/account", lightSystemTheme().theme);
 
         expect(await screen.findByText(TEST_ACCOUNT.name)).toBeTruthy();
         expect(screen.getByText(TEST_ACCOUNT.email)).toBeTruthy();
@@ -27,7 +27,7 @@ describe("AccountPage", () => {
 
     it("switches the theme as soon as an appearance is picked", async () => {
         const { root, theme } = lightSystemTheme();
-        renderApp(<AccountPage theme={theme} />, "/app/account");
+        renderApp(<AccountPage />, "/app/account", theme);
 
         expect((await screen.findByRole("radio", { name: "System" })).getAttribute("aria-checked")).toBe("true");
 
@@ -39,7 +39,7 @@ describe("AccountPage", () => {
     });
 
     it("switches the language as soon as one is picked", async () => {
-        const { i18n } = renderApp(<AccountPage theme={lightSystemTheme().theme} />, "/app/account");
+        const { i18n } = renderApp(<AccountPage />, "/app/account", lightSystemTheme().theme);
 
         fireEvent.click(await screen.findByRole("radio", { name: "Deutsch" }));
 
@@ -47,7 +47,7 @@ describe("AccountPage", () => {
     });
 
     it("has nothing to save", async () => {
-        renderApp(<AccountPage theme={lightSystemTheme().theme} />, "/app/account");
+        renderApp(<AccountPage />, "/app/account", lightSystemTheme().theme);
 
         await screen.findByText(TEST_ACCOUNT.name);
         expect(screen.queryByRole("button", { name: /save|update/i })).toBeNull();

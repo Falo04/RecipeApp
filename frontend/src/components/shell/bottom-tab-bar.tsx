@@ -20,12 +20,12 @@ export function BottomTabBar() {
             }
         >
             <ul className={"flex h-16"}>
-                {APP_NAV.map(({ id, label, Icon, to, link }) => {
+                {APP_NAV.map(({ id, label, Icon, to }) => {
                     const isActive = isNavActive(pathname, to);
                     return (
                         <li key={id} className={"flex flex-1"}>
                             <Link
-                                {...link}
+                                to={to}
                                 aria-current={isActive ? "page" : undefined}
                                 className={cn(
                                     "text-muted-foreground flex flex-1 flex-col items-center justify-center gap-1 text-xs font-medium transition-colors",

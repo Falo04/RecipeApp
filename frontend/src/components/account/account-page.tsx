@@ -1,5 +1,6 @@
 import type React from "react";
 import { useId, useState } from "react";
+import { useRouteContext } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
 import { useGetMe } from "@/api/generated/endpoints.ts";
@@ -7,28 +8,20 @@ import HeadingLayout from "@/components/layouts/heading-layout.tsx";
 import { SegmentedControl } from "@/components/segmented-control.tsx";
 import { Subheading } from "@/components/ui/heading.tsx";
 import { Text } from "@/components/ui/text.tsx";
-import type { ThemeChoice, ThemeController } from "@/theme.ts";
+import type { ThemeChoice } from "@/theme.ts";
 
 /** The languages the app is translated into */
 type Language = "de" | "en";
 
 /**
- * The properties for {@link AccountPage}
- */
-export type AccountPageProps = {
-    /** The running theme the Appearance section switches */
-    theme: ThemeController;
-};
-
-/**
  * The account page: the profile from the sign-in provider, appearance and language; every change applies at once
  */
-export function AccountPage(props: AccountPageProps) {
+export function AccountPage() {
     const [t, i18n] = useTranslation("account");
-    const [tg] = useTranslation();
     const { data: account } = useGetMe();
+    const { theme } = useRouteContext({ from: "__root__" });
 
-    const [themeChoice, setThemeChoice] = useState<ThemeChoice>(() => props.theme.choice());
+    const [themeChoice, setThemeChoice] = useState<ThemeChoice>(() => theme.choice());
     const language: Language = i18n.language?.startsWith("de") ? "de" : "en";
 
     const appearanceId = useId();
@@ -38,13 +31,23 @@ export function AccountPage(props: AccountPageProps) {
         <HeadingLayout
             back={{ to: "/app/recipes", search: {} }}
             heading={t("heading.title")}
-            breadcrumbs={[{ label: tg("button.account") }]}
+            breadcrumbs={[{ label: t("heading.title") }]}
         >
             <div className={"flex max-w-2xl flex-col gap-8"}>
                 <Section heading={t("heading.profile")} description={t("description.profile")}>
                     <dl className={"bg-card divide-y rounded-lg border"}>
-                        <ProfileRow term={t("label.name")} value={account?.name} />
-                        <ProfileRow term={t("label.email")} value={account?.email} />
+                        {[
+                            [t("label.name"), account?.name],
+                            [t("label.email"), account?.email],
+                        ].map(([term, value]) => (
+                            <div
+                                key={term}
+                                className={"flex flex-col gap-0.5 px-4 py-3 sm:flex-row sm:items-center sm:gap-4"}
+                            >
+                                <dt className={"text-muted-foreground text-sm sm:w-32"}>{term}</dt>
+                                <dd className={"min-w-0 truncate text-sm font-medium"}>{value}</dd>
+                            </div>
+                        ))}
                     </dl>
                 </Section>
 
@@ -53,7 +56,7 @@ export function AccountPage(props: AccountPageProps) {
                         labelledBy={appearanceId}
                         value={themeChoice}
                         onChange={(choice) => {
-                            props.theme.setChoice(choice);
+                            theme.setChoice(choice);
                             setThemeChoice(choice);
                         }}
                         options={[
@@ -92,17 +95,5 @@ function Section(props: { heading: string; headingId?: string; description?: str
             </div>
             {props.children}
         </section>
-    );
-}
-
-/**
- * One read-only line of the profile
- */
-function ProfileRow(props: { term: string; value?: string }) {
-    return (
-        <div className={"flex flex-col gap-0.5 px-4 py-3 sm:flex-row sm:items-center sm:gap-4"}>
-            <dt className={"text-muted-foreground text-sm sm:w-32"}>{props.term}</dt>
-            <dd className={"min-w-0 truncate text-sm font-medium"}>{props.value}</dd>
-        </div>
     );
 }

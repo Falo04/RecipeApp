@@ -7,20 +7,26 @@ import { RouterProvider, createRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
 
 import "./i18n";
-import "./app-theme.ts";
 import "./styles.css";
 import { Toaster } from "sonner";
 import { createQueryClient } from "./api/query-client.ts";
 import { refreshOnDataChanges } from "./api/data-changes.ts";
 import WS from "./api/websockets.ts";
+import { startTheme } from "./theme.ts";
 
 const queryClient = createQueryClient();
 refreshOnDataChanges(queryClient, WS);
 
+const theme = startTheme({
+    storage: localStorage,
+    darkQuery: window.matchMedia("(prefers-color-scheme: dark)"),
+    root: document.documentElement,
+});
+
 // Create a new router instance
 const router = createRouter({
     routeTree,
-    context: { queryClient },
+    context: { queryClient, theme },
 
     defaultPreload: "intent",
     scrollRestoration: true,
