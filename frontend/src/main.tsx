@@ -7,7 +7,7 @@ import { RouterProvider, createRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
 
 import "./i18n";
-import "./styles.css";
+import "./app-theme.ts";
 import "./styles.css";
 import { Toaster } from "sonner";
 import { createQueryClient } from "./api/query-client.ts";

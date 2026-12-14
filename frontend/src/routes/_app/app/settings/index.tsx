@@ -11,6 +11,8 @@ import { useLogout } from "@/api/generated/endpoints";
 import { Separator } from "@/components/ui/separator.tsx";
 import { Field, FieldGroup, FieldLabel, FieldSet } from "@/components/ui/field.tsx";
 import { Form } from "@/components/ui/form.tsx";
+import { appTheme } from "@/app-theme.ts";
+import type { ThemeChoice } from "@/theme.ts";
 
 /**
  * The properties for {@link Settings}
@@ -31,24 +33,11 @@ export function Settings() {
     const form = useForm({
         defaultValues: {
             language: i18n.language,
-            appearance: localStorage.getItem("theme") ?? "dark",
+            appearance: appTheme.choice(),
         },
         onSubmit: ({ value }) => {
             i18n.changeLanguage(value.language.toLowerCase()).then();
-            if (value.appearance === "light") {
-                localStorage.setItem("theme", "light");
-            } else {
-                localStorage.setItem("theme", "dark");
-            }
-
-            if (
-                localStorage.theme === "dark" ||
-                (!("theme" in localStorage) && window.matchMedia("(prefers-color-scheme: dark").matches)
-            ) {
-                document.documentElement.classList.add("dark");
-            } else {
-                document.documentElement.classList.remove("dark");
-            }
+            appTheme.setChoice(value.appearance);
             toast.success(t("toast.success"));
         },
     });
@@ -98,12 +87,15 @@ export function Settings() {
                                     <FieldLabel htmlFor="appearance">{tg("label.appearance")}</FieldLabel>
                                     <Select
                                         value={field.state.value}
-                                        onValueChange={(e) => (e ? field.handleChange(e) : undefined)}
+                                        onValueChange={(e) => (e ? field.handleChange(e as ThemeChoice) : undefined)}
                                     >
                                         <SelectTrigger id={"appearance"} className={"col-span-2 w-full"}>
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
+                                            <SelectItem value={"system"} key={"system"}>
+                                                {tg("label.system")}
+                                            </SelectItem>
                                             <SelectItem value={"dark"} key={"dark"}>
                                                 {tg("label.dark")}
                                             </SelectItem>
