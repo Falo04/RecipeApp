@@ -50,9 +50,22 @@ impl Config {
         let otel_exporter_name = loader.require("OTEL_EXPORTER_NAME");
         let otel_exporter_endpoint = loader.require_as::<Url>("OTEL_EXPORTER_ENDPOINT");
 
-        let oidc_issuer_url = loader.require_as::<Url>("OIDC_ISSUER_URL");
+        let oidc_issuer_url = loader.require("OIDC_ISSUER_URL");
         let oidc_client_id = loader.require("OIDC_CLIENT_ID");
         let oidc_client_secret = loader.require("OIDC_CLIENT_SECRET");
+
+        // Kept as the raw string: parsing through `Url` would append a trailing slash,
+        // and the issuer has to match the provider's discovery document exactly
+        let oidc_issuer_url =
+            oidc_issuer_url
+                .as_ref()
+                .and_then(|raw| match IssuerUrl::new(raw.clone()) {
+                    Ok(url) => Some(url),
+                    Err(error) => {
+                        loader.invalid_value("OIDC_ISSUER_URL", raw, error.to_string());
+                        None
+                    }
+                });
 
         // The provider redirects back to us, so the redirect url is our origin plus the callback's route
         let oidc_redirect_url =
@@ -73,7 +86,7 @@ impl Config {
             otel_exporter_name: otel_exporter_name.unwrap(),
             otel_exporter_endpoint,
             oidc: OidcConfig {
-                url: IssuerUrl::from_url(oidc_issuer_url.unwrap()),
+                url: oidc_issuer_url.unwrap(),
                 client_id: ClientId::new(oidc_client_id.unwrap()),
                 client_secret: ClientSecret::new(oidc_client_secret.unwrap()),
                 redirect_url: RedirectUrl::from_url(oidc_redirect_url.unwrap()),
