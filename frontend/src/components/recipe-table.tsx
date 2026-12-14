@@ -31,7 +31,7 @@ import { DeleteRecipeDialog } from "@/components/dialogs/delete-recipe.tsx";
 import { Text } from "@/components/ui/text.tsx";
 import { FilterBar } from "@/components/ui/filter-bar.tsx";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty.tsx";
-import type { SimpleRecipeWithTags } from "@/api/generated/model";
+import type { SimpleRecipeWithTags } from "@/api/generated/endpoints";
 
 /**
  * The properties for {@link RecipeTable}

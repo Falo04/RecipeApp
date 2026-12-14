@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Badge, badgeVariants } from "@/components/ui/badge.tsx";
 import type { VariantProps } from "class-variance-authority";
 import React, { Suspense } from "react";
-import { useGetRecipe } from "@/api/generated";
+import { useGetRecipe } from "@/api/generated/endpoints";
 import { Spinner } from "@/components/ui/spinner.tsx";
 import HeadingLayout from "@/components/layouts/heading-layout.tsx";
 import { Card, CardContent } from "@/components/ui/card.tsx";

@@ -17,8 +17,8 @@ import {
     CommandList,
     CommandSeparator,
 } from "@/components/ui/command.tsx";
-import { useGetAllIngredients } from "@/api/generated";
-import type { SimpleIngredient } from "@/api/generated/model";
+import { useGetAllIngredients } from "@/api/generated/endpoints";
+import type { SimpleIngredient } from "@/api/generated/endpoints";
 import { Form } from "@/components/ui/form.tsx";
 
 export type IngredientsSearchOverviewProps = object;

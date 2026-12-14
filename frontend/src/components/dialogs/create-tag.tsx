@@ -1,4 +1,4 @@
-import { useCreateTag } from "@/api/generated";
+import { useCreateTag } from "@/api/generated/endpoints";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
@@ -9,7 +9,7 @@ import { useForm } from "@tanstack/react-form";
 import { Badge, badgeVariants } from "../ui/badge";
 import type { VariantProps } from "class-variance-authority";
 import { ErrorMessage } from "@/components/ui/text.tsx";
-import { TagColors } from "@/api/generated/model";
+import { TagColors } from "@/api/generated/endpoints";
 import { Field, FieldGroup, FieldLabel, FieldSet } from "@/components/ui/field.tsx";
 import { isFormError } from "@/api/form.ts";
 

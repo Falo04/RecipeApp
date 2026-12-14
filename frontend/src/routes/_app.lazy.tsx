@@ -15,7 +15,7 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import { useGetMe } from "@/api/generated";
+import { useGetMe } from "@/api/generated/endpoints";
 import WS from "@/api/websockets";
 import { Spinner } from "@/components/ui/spinner.tsx";
 

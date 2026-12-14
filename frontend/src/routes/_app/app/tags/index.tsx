@@ -22,8 +22,8 @@ import { DeleteTagDialog } from "@/components/dialogs/delete-tag";
 import { Badge, badgeVariants } from "@/components/ui/badge.tsx";
 import type { VariantProps } from "class-variance-authority";
 import { useIsMobile } from "@/hooks/use-mobile.ts";
-import { useGetAllTags } from "@/api/generated";
-import type { SimpleTag } from "@/api/generated/model";
+import { useGetAllTags } from "@/api/generated/endpoints";
+import type { SimpleTag } from "@/api/generated/endpoints";
 
 /**
  * The properties for {@link TagsOverview}

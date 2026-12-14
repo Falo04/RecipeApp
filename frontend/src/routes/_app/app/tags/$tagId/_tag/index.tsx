@@ -13,8 +13,8 @@ import { Button } from "@/components/ui/button.tsx";
 import { MoreHorizontalIcon, PenBoxIcon, Trash2Icon } from "lucide-react";
 import { EditTagDialog } from "@/components/dialogs/edit-tag.tsx";
 import { DeleteTagDialog } from "@/components/dialogs/delete-tag.tsx";
-import { useGetAllRecipes, useGetAllTags } from "@/api/generated";
-import type { SimpleTag } from "@/api/generated/model";
+import { useGetAllRecipes, useGetAllTags } from "@/api/generated/endpoints";
+import type { SimpleTag } from "@/api/generated/endpoints";
 
 /**
  * The properties for {@link RecipeOverviewForTag}

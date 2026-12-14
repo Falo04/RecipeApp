@@ -4,7 +4,7 @@ import {
     type FullRecipe,
     type SimpleTag,
     Units,
-} from "@/api/generated/model";
+} from "@/api/generated/endpoints";
 import { Badge, badgeVariants } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field.tsx";
@@ -19,7 +19,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ErrorMessage, Text } from "@/components/ui/text.tsx";
 import { isFormError } from "@/api/form.ts";
 import { useForm } from "@tanstack/react-form";
-import { useCreateRecipe, useGetAllTags, useGetMe, useUpdateRecipe } from "@/api/generated";
+import { useCreateRecipe, useGetAllTags, useGetMe, useUpdateRecipe } from "@/api/generated/endpoints";
 import type { VariantProps } from "class-variance-authority";
 import { CookingPotIcon, LucideCarrot, type LucideIcon, PlusIcon, ReceiptTextIcon, X } from "lucide-react";
 import React from "react";

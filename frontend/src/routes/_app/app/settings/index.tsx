@@ -7,7 +7,7 @@ import i18n from "@/i18n.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
-import { useLogout } from "@/api/generated";
+import { useLogout } from "@/api/generated/endpoints";
 import { Separator } from "@/components/ui/separator.tsx";
 import { Field, FieldGroup, FieldLabel, FieldSet } from "@/components/ui/field.tsx";
 import { Form } from "@/components/ui/form.tsx";

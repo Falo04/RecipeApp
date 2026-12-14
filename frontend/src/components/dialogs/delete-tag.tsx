@@ -1,4 +1,4 @@
-import { useDeleteTag } from "@/api/generated";
+import { useDeleteTag } from "@/api/generated/endpoints";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";

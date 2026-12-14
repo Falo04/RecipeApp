@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { RecipeForm } from "@/components/recipe-form";
-import { useGetRecipe } from "@/api/generated";
+import { useGetRecipe } from "@/api/generated/endpoints";
 import { Spinner } from "@/components/ui/spinner.tsx";
 import HeadingLayout from "@/components/layouts/heading-layout.tsx";
 import { Button } from "@/components/ui/button.tsx";

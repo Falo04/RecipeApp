@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import HeadingLayout from "@/components/layouts/heading-layout";
 import { Button } from "@/components/ui/button";
 import { PlusIcon } from "lucide-react";
-import { useGetAllRecipes } from "@/api/generated";
+import { useGetAllRecipes } from "@/api/generated/endpoints";
 import { useIsMobile } from "@/hooks/use-mobile.ts";
 
 import RecipeTable from "@/components/recipe-table.tsx";

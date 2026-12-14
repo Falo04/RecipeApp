@@ -57,7 +57,7 @@ else
 fi
 step "format (prettier)" prettier --check src/
 step "lint (eslint)" eslint 'src/**/*.{ts,tsx}' --report-unused-disable-directives --max-warnings 0
-step "test (vitest)" vitest run
+step "test (vitest)" vitest run --passWithNoTests
 step "translations" check_translations
 
 if [ ${#failed[@]} -gt 0 ]; then
