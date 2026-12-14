@@ -36,7 +36,7 @@ describe("RecipeDetailContent", () => {
     it("shows the recipe ingredients first on mobile, with the steps hidden", async () => {
         renderApp(<RecipeDetailContent recipe={PASTA} />);
 
-        const ingredients = await screen.findByRole("tab", { name: "heading.ingredients" });
+        const ingredients = await screen.findByRole("tab", { name: "Ingredients" });
         expect(ingredients.getAttribute("aria-selected")).toBe("true");
         expect(hiddenOnMobile(screen.getByText("Spaghetti"))).toBe(false);
         expect(hiddenOnMobile(screen.getByText("Boil the pasta"))).toBe(true);
@@ -45,9 +45,9 @@ describe("RecipeDetailContent", () => {
     it("switches to the steps on mobile, hiding the recipe ingredients", async () => {
         renderApp(<RecipeDetailContent recipe={PASTA} />);
 
-        fireEvent.click(await screen.findByRole("tab", { name: "heading.steps" }));
+        fireEvent.click(await screen.findByRole("tab", { name: "Steps" }));
 
-        expect(screen.getByRole("tab", { name: "heading.steps" }).getAttribute("aria-selected")).toBe("true");
+        expect(screen.getByRole("tab", { name: "Steps" }).getAttribute("aria-selected")).toBe("true");
         expect(hiddenOnMobile(screen.getByText("Boil the pasta"))).toBe(false);
         expect(hiddenOnMobile(screen.getByText("Spaghetti"))).toBe(true);
     });
@@ -55,7 +55,7 @@ describe("RecipeDetailContent", () => {
     it("shows each recipe ingredient as amount, unit and name", async () => {
         renderApp(<RecipeDetailContent recipe={PASTA} />);
 
-        const rows = within(await screen.findByRole("tabpanel", { name: "heading.ingredients", hidden: true }))
+        const rows = within(await screen.findByRole("tabpanel", { name: "Ingredients", hidden: true }))
             .getAllByRole("listitem")
             .map((row) => Array.from(row.children).map((cell) => cell.textContent));
         expect(rows).toEqual([
@@ -67,7 +67,7 @@ describe("RecipeDetailContent", () => {
     it("numbers the steps in their order", async () => {
         renderApp(<RecipeDetailContent recipe={PASTA} />);
 
-        const steps = within(await screen.findByRole("tabpanel", { name: "heading.steps", hidden: true }))
+        const steps = within(await screen.findByRole("tabpanel", { name: "Steps", hidden: true }))
             .getAllByRole("listitem")
             .map((step) => step.textContent);
         expect(steps).toEqual(["1Boil the pasta", "2Add the sauce"]);
