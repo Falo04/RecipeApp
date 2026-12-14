@@ -60,7 +60,7 @@ export function FoodMenu() {
 
     return (
         <BaseLayout
-            header={<span className={"truncate text-sm font-semibold"}>{tg("menu.app-title")}</span>}
+            header={<span className={"truncate font-serif text-sm font-semibold"}>{tg("menu.app-title")}</span>}
             sidebar={
                 <Sidebar variant={"inset"}>
                     <SidebarHeader className={"border-sidebar-border border-b p-2 pb-3"}>
@@ -74,7 +74,9 @@ export function FoodMenu() {
                                     <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
                                         <Soup className="size-4" />
                                     </div>
-                                    <span className="truncate text-base font-semibold">{tg("menu.app-title")}</span>
+                                    <span className="truncate font-serif text-base font-semibold">
+                                        {tg("menu.app-title")}
+                                    </span>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
                         </SidebarMenu>

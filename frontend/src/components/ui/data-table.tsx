@@ -213,10 +213,7 @@ export function DataTable<Row extends RowData>(props: DataTableProps<Row>) {
                             <React.Fragment key={row.id}>
                                 {isGroupedBoundary && (
                                     <tr>
-                                        <td
-                                            colSpan={colSpan}
-                                            className="dark:boder-t-zinc-white/20 h-px border-t-2 border-t-zinc-300 p-0"
-                                        />
+                                        <td colSpan={colSpan} className="border-t-border h-px border-t-2 p-0" />
                                     </tr>
                                 )}
                                 <TableRow

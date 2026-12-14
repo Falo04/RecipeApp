@@ -290,7 +290,7 @@ function SidebarInset({ className, ...props }: React.ComponentProps<"main">) {
         <main
             data-slot="sidebar-inset"
             className={clsx(
-                "bg-background relative flex w-full min-w-0 flex-1 flex-col md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-lg md:peer-data-[variant=inset]:shadow-xs md:peer-data-[variant=inset]:ring-1 md:peer-data-[variant=inset]:ring-zinc-950/5 md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-2 dark:md:peer-data-[variant=inset]:ring-white/10",
+                "bg-background md:peer-data-[variant=inset]:ring-border relative flex w-full min-w-0 flex-1 flex-col md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-lg md:peer-data-[variant=inset]:shadow-xs md:peer-data-[variant=inset]:ring-1 md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-2",
                 className,
             )}
             {...props}
@@ -670,7 +670,7 @@ function SidebarItem({ children, href }: { className?: string; children?: React.
                 render={<Link to={href} onClick={() => setOpenMobile(false)} />}
                 isActive={isActive}
                 className={
-                    "h-9 gap-3 rounded-lg px-2 font-medium [&_svg]:size-5! [&_svg]:text-zinc-500 hover:[&_svg]:text-current data-active:[&_svg]:text-current dark:[&_svg]:text-zinc-400"
+                    "[&_svg]:text-muted-foreground h-9 gap-3 rounded-lg px-2 font-medium [&_svg]:size-5! hover:[&_svg]:text-current data-active:[&_svg]:text-current"
                 }
             >
                 {children}
