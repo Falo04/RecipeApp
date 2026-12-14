@@ -1,4 +1,7 @@
 {
+    "accessibility": {
+        "tag-actions": "Actions for {{name}}"
+    },
     "button": {
         "create": "Create Tag",
         "create-short": "Add",
@@ -24,13 +27,12 @@
         "too-long": "Name is too long, must be 255 characters or fewer."
     },
     "heading": {
-        "overview-description": "Manage your tags and organize them for your recipes",
-        "overview-title": "Tag Overview",
         "tags-recipes-description": "All recipes which are mapped to this tag.",
         "tags-recipes-title": "Tag: {{object}}"
     },
     "label": {
-        "placeholder": "Enter tag name"
+        "recipe-count_one": "{{count}} recipe",
+        "recipe-count_other": "{{count}} recipes"
     },
     "placeholder": {
         "empty": "No tags found"

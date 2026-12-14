@@ -5,7 +5,12 @@ import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } fr
 import i18next from "i18next";
 import { I18nextProvider, initReactI18next } from "react-i18next";
 import { getGetMeQueryKey, type SimpleUser } from "@/api/generated/endpoints.ts";
-import translation from "../../public/locales/en/translation.json";
+
+const englishNamespaces = Object.fromEntries(
+    Object.entries(
+        import.meta.glob<{ default: Record<string, unknown> }>("../../public/locales/en/*.json", { eager: true }),
+    ).map(([path, module]) => [path.replace(/^.*\/(.+)\.json$/, "$1"), module.default]),
+);
 
 /** The account the rendered app is logged in as */
 export const TEST_ACCOUNT: SimpleUser = {
@@ -15,11 +20,11 @@ export const TEST_ACCOUNT: SimpleUser = {
 };
 
 /**
- * Render `ui` as the only page of a router, logged in as {@link TEST_ACCOUNT}, with the English general namespace
+ * Render `ui` as the only page of a router, logged in as {@link TEST_ACCOUNT}, with every English namespace
  *
  * @param ui what every path of the router shows
  * @param path where the router starts
- * @returns the router (to inspect the location) and the query client (to inspect the cache)
+ * @returns the router (to inspect the location), the query client (to inspect the cache) and the i18n instance
  */
 export function renderApp(ui: React.ReactNode, path: string = "/") {
     const queryClient = new QueryClient();
@@ -28,7 +33,7 @@ export function renderApp(ui: React.ReactNode, path: string = "/") {
     const i18n = i18next.createInstance();
     void i18n.use(initReactI18next).init({
         lng: "en",
-        resources: { en: { translation } },
+        resources: { en: englishNamespaces },
         initAsync: false,
         interpolation: { escapeValue: false },
     });
@@ -46,5 +51,5 @@ export function renderApp(ui: React.ReactNode, path: string = "/") {
         </I18nextProvider>,
     );
 
-    return { router, queryClient };
+    return { router, queryClient, i18n };
 }

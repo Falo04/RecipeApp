@@ -33,7 +33,7 @@ export const APP_NAV: ReadonlyArray<NavEntry> = [
         label: "menu.tags",
         Icon: TagIcon,
         to: "/app/tags",
-        link: { to: "/app/tags", search: { page: 1, search: "" } },
+        link: { to: "/app/tags" },
     },
 ];
 

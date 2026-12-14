@@ -73,7 +73,7 @@ export function UserMenu(props: UserMenuProps) {
                 </div>
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
-                    <DropdownMenuItem render={<Link to={"/app/settings"} />}>
+                    <DropdownMenuItem render={<Link to={"/app/account"} />}>
                         <UserRoundIcon />
                         {tg("button.account")}
                     </DropdownMenuItem>

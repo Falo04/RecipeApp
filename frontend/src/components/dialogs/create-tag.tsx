@@ -1,7 +1,8 @@
 import { useCreateTag } from "@/api/generated/endpoints";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
+import { ResponsiveDialogContent } from "@/components/responsive-dialog.tsx";
+import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
 import { Button } from "../ui/button";
 import { Form, Input } from "../ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
@@ -55,7 +56,7 @@ export function CreateTagDialog(props: CreateTagDialogProps) {
 
     return (
         <Dialog open={true} onOpenChange={props.onClose}>
-            <DialogContent>
+            <ResponsiveDialogContent>
                 <DialogHeader>
                     <DialogTitle>{t("dialog.create-title")}</DialogTitle>
                     <DialogDescription>{t("dialog.create-description")}</DialogDescription>
@@ -130,7 +131,7 @@ export function CreateTagDialog(props: CreateTagDialogProps) {
                         </FieldGroup>
                     </FieldSet>
                 </Form>
-            </DialogContent>
+            </ResponsiveDialogContent>
         </Dialog>
     );
 }

@@ -19,33 +19,24 @@
         "stepper-message": "Fehler, bitte korrekte Informationen angeben"
     },
     "label": {
-        "appearance": "Darstellung ausw\u00e4hlen",
         "color": "Farbe",
-        "dark": "Dunkler Modus",
-        "de": "\ud83c\udde9\ud83c\uddea Deutsch",
         "description": "Beschreibung",
-        "en": "\ud83c\uddfa\ud83c\uddf8 Englisch",
-        "language": "Sprache ausw\u00e4hlen",
-        "light": "Heller Modus",
         "name": "Name",
         "next": "N\u00e4chste Seite",
         "prev": "Vorherige Seite",
-        "steps": "Schritt",
-        "system": "System"
+        "steps": "Schritt"
     },
     "menu": {
         "app-title": "Taverna",
         "dashboard": "\u00dcbersicht",
         "ingredients": "Zutaten",
         "recipes": "Rezepte",
-        "settings": "Einstellungen",
         "tags": "Tags"
     },
     "sr-only": {
         "breadcrumb-menu": "Navigationsmen\u00fc"
     },
     "table": {
-        "color": "Farbe",
         "description": "Beschreibung",
         "name": "Name",
         "no-result": "Sieht leer aus...",
