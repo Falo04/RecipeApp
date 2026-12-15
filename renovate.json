@@ -126,6 +126,18 @@
       "matchUpdateTypes": ["digest", "patch", "minor", "major"]
     },
     {
+      // pnpm writes peer versions into every lockfile entry (vite@8.4.1(@types/node@...)), so
+      // separate frontend PRs touch the same lines and conflict once the first one merges.
+      // Renovate automerges a group only if every update in it automerges, so the group sets
+      // it for all of them; majors keep their own PRs (rule below).
+      "description": "Group all non-major frontend updates into one PR so their lockfile changes cannot conflict",
+      "groupName": "frontend non-major",
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["dependencies", "devDependencies"],
+      "matchUpdateTypes": ["digest", "patch", "minor"],
+      "automerge": true
+    },
+    {
       "description": "Move the Rust toolchain of CI and every Dockerfile in one PR, never automerged since new clippy lints break -D warnings",
       "groupName": "rust toolchain",
       "matchDepNames": ["rust"],
