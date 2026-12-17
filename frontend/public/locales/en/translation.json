@@ -1,34 +1,43 @@
 {
     "accessibility": {
-        "account-menu": "Account menu",
         "actions": "Actions",
         "back": "Back",
         "main-navigation": "Main navigation",
         "open-menu": "Open menu",
         "remove": "Remove",
-        "remove-entry": "Remove {{name}}"
+        "remove-entry": "Remove {{name}}",
+        "theme": "Theme: {{theme}}"
     },
     "button": {
-        "account": "Account",
         "close": "Close",
         "logout": "Log out",
+        "new-recipe": "New recipe",
         "show-recipes_one": "Show {{count}} recipe",
         "show-recipes_other": "Show {{count}} recipes"
     },
     "error": {
         "stepper-message": "Error, please provide correct information"
     },
+    "heading": {
+        "library": "Library"
+    },
     "label": {
         "color": "Color",
         "coming-later": "Coming later",
         "description": "Description",
+        "meal-plan": "Meal plan",
         "name": "Name",
         "next": "Next Page",
         "none": "None",
         "nothing-found": "Nothing found",
         "prev": "Previous Page",
         "search": "Search",
-        "steps": "Step"
+        "shopping-list": "Shopping list",
+        "steps": "Step",
+        "theme-dark": "Dark",
+        "theme-light": "Light",
+        "theme-system": "System",
+        "what-to-cook": "What to cook"
     },
     "menu": {
         "app-title": "Taverna",

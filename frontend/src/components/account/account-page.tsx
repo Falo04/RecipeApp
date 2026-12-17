@@ -1,9 +1,11 @@
 import type React from "react";
-import { useId, useState } from "react";
-import { useRouteContext } from "@tanstack/react-router";
+import { useId, useSyncExternalStore } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useNavigate, useRouteContext } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
-import { useGetMe } from "@/api/generated/endpoints.ts";
+import { LogOutIcon, MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
+import { useGetMe, useLogout } from "@/api/generated/endpoints.ts";
+import { Button } from "@/components/ui/button.tsx";
 import HeadingLayout from "@/components/layouts/heading-layout.tsx";
 import { SegmentedControl } from "@/components/segmented-control.tsx";
 import { Subheading } from "@/components/ui/heading.tsx";
@@ -18,10 +20,14 @@ type Language = "de" | "en";
  */
 export function AccountPage() {
     const [t, i18n] = useTranslation("account");
+    const [tg] = useTranslation();
+    const navigate = useNavigate();
+    const queryClient = useQueryClient();
+    const logout = useLogout();
     const { data: account } = useGetMe();
     const { theme } = useRouteContext({ from: "__root__" });
 
-    const [themeChoice, setThemeChoice] = useState<ThemeChoice>(() => theme.choice());
+    const themeChoice = useSyncExternalStore(theme.subscribe, theme.choice);
     const language: Language = i18n.language?.startsWith("de") ? "de" : "en";
 
     const appearanceId = useId();
@@ -55,10 +61,7 @@ export function AccountPage() {
                     <SegmentedControl<ThemeChoice>
                         labelledBy={appearanceId}
                         value={themeChoice}
-                        onChange={(choice) => {
-                            theme.setChoice(choice);
-                            setThemeChoice(choice);
-                        }}
+                        onChange={(choice) => theme.setChoice(choice)}
                         options={[
                             { value: "light", label: [<SunIcon key={"icon"} />, t("label.light")] },
                             { value: "dark", label: [<MoonIcon key={"icon"} />, t("label.dark")] },
@@ -78,6 +81,19 @@ export function AccountPage() {
                         ]}
                     />
                 </Section>
+
+                <Button
+                    variant={"outline"}
+                    className={"text-destructive self-start"}
+                    onClick={async () => {
+                        await logout.mutateAsync();
+                        queryClient.clear();
+                        await navigate({ to: "/" });
+                    }}
+                >
+                    <LogOutIcon />
+                    {tg("button.logout")}
+                </Button>
             </div>
         </HeadingLayout>
     );

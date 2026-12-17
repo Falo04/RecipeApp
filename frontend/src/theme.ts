@@ -63,6 +63,8 @@ export type ThemeController = {
     choice: () => ThemeChoice;
     /** Store a new choice and show it immediately */
     setChoice: (choice: ThemeChoice) => void;
+    /** Call `listener` after every new choice, until the returned function is called; fits `useSyncExternalStore` */
+    subscribe: (listener: () => void) => () => void;
 };
 
 /**
@@ -73,6 +75,7 @@ export type ThemeController = {
 export function startTheme(env: ThemeEnvironment): ThemeController {
     const { storage, darkQuery, root } = env;
     let choice = readThemeChoice(storage);
+    const listeners = new Set<() => void>();
 
     const apply = () => {
         const theme = resolveTheme(choice, darkQuery.matches);
@@ -89,6 +92,11 @@ export function startTheme(env: ThemeEnvironment): ThemeController {
             choice = next;
             storage.setItem(THEME_STORAGE_KEY, next);
             apply();
+            listeners.forEach((listener) => listener());
+        },
+        subscribe: (listener) => {
+            listeners.add(listener);
+            return () => listeners.delete(listener);
         },
     };
 }

@@ -1,17 +1,24 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import HeadingLayout from "./heading-layout.tsx";
+import { AppShell } from "@/components/shell/app-shell.tsx";
 import { renderApp } from "@/test/render-app.tsx";
 
-afterEach(cleanup);
+beforeEach(() => {
+    vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} }));
+});
+
+afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+});
 
 describe("HeadingLayout on a top-level page", () => {
-    it("shows the title as the page heading and the account avatar", async () => {
+    it("shows the title as the page heading", async () => {
         renderApp(<HeadingLayout heading={"Recipes"} />);
 
         expect(await screen.findByRole("heading", { level: 1, name: "Recipes" })).toBeTruthy();
-        expect(screen.getByRole("button", { name: "Account menu" }).textContent).toContain("AL");
     });
 
     it("has no back link", async () => {
@@ -39,15 +46,24 @@ describe("HeadingLayout on a sub-page", () => {
             />,
         );
 
-        await screen.findByRole("link", { name: "Back" });
-        expect(screen.getAllByText("Pasta").length).toBeGreaterThan(0);
-        expect(screen.getAllByRole("button", { name: "More" }).length).toBeGreaterThan(0);
+        expect(await screen.findByRole("heading", { level: 1, name: "Pasta" })).toBeTruthy();
+        expect(screen.getByRole("button", { name: "More" })).toBeTruthy();
     });
+});
 
-    it("leaves the avatar to the top-level pages", async () => {
-        renderApp(<HeadingLayout heading={"Pasta"} back={{ to: "/app/recipes", search: {} }} />);
+describe("HeadingLayout in the app shell", () => {
+    it("hands its breadcrumbs to the shell's header row", async () => {
+        renderApp(
+            <AppShell>
+                <HeadingLayout
+                    heading={"Pasta"}
+                    breadcrumbs={[{ label: "Recipes", link: { to: "/app/recipes", search: {} } }, { label: "Pasta" }]}
+                />
+            </AppShell>,
+            "/app/recipes/1234",
+        );
 
-        await screen.findByRole("link", { name: "Back" });
-        expect(screen.queryByRole("button", { name: "Account menu" })).toBeNull();
+        const breadcrumb = await screen.findByRole("navigation", { name: "breadcrumb" });
+        await waitFor(() => expect(within(breadcrumb).getByText("Pasta")).toBeTruthy());
     });
 });

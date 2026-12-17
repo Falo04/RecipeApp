@@ -1,35 +1,38 @@
-import { BookText, type LucideIcon, TagIcon } from "lucide-react";
+import type { LinkProps } from "@tanstack/react-router";
+import {
+    BookOpenIcon,
+    CalendarDaysIcon,
+    LightbulbIcon,
+    type LucideIcon,
+    ShoppingCartIcon,
+    TagIcon,
+} from "lucide-react";
 
 /**
- * One top-level section of the app, shown as a bottom tab on mobile and a sidebar entry on desktop
+ * One entry of the app's navigation, shown in the sidebar, the tablet rail and the phone menu
  */
 export type NavEntry = {
     /** Stable key of the entry */
     id: string;
     /** Key of the entry's label in the general namespace */
     label: string;
-    /** Icon shown next to (sidebar) or above (tab bar) the label */
+    /** Icon next to the label, alone on the tablet rail */
     Icon: LucideIcon;
-    /** Path of the section's landing page; every page below it counts as part of the section */
-    to: "/app/recipes" | "/app/tags";
+    /** `main` entries come first, `library` ones below the "Library" heading */
+    group: "main" | "library";
+    /** Path of the section's landing page; every page below it counts as part of it. Without one the entry is greyed out */
+    to?: LinkProps["to"];
 };
 
 /**
- * The app's top-level sections in display order, the single source for the tab bar and the sidebar
+ * The app's navigation in display order, the single source for the sidebar, the tablet rail and the phone menu
  */
 export const APP_NAV: ReadonlyArray<NavEntry> = [
-    {
-        id: "recipes",
-        label: "menu.recipes",
-        Icon: BookText,
-        to: "/app/recipes",
-    },
-    {
-        id: "tags",
-        label: "menu.tags",
-        Icon: TagIcon,
-        to: "/app/tags",
-    },
+    { id: "recipes", label: "menu.recipes", Icon: BookOpenIcon, group: "main", to: "/app/recipes" },
+    { id: "what-to-cook", label: "label.what-to-cook", Icon: LightbulbIcon, group: "main" },
+    { id: "meal-plan", label: "label.meal-plan", Icon: CalendarDaysIcon, group: "main" },
+    { id: "shopping-list", label: "label.shopping-list", Icon: ShoppingCartIcon, group: "main" },
+    { id: "tags", label: "menu.tags", Icon: TagIcon, group: "library", to: "/app/tags" },
 ];
 
 /**
@@ -41,17 +44,4 @@ export const APP_NAV: ReadonlyArray<NavEntry> = [
  */
 export function isNavActive(pathname: string, to: string): boolean {
     return pathname === to || pathname.startsWith(`${to}/`);
-}
-
-/** Paths of the pages that take the whole screen on mobile, without the tab bar: the recipe form */
-const FULL_SCREEN_PAGES = [/^\/app\/recipes\/create\/?$/, /^\/app\/recipes\/[^/]+\/update\/?$/];
-
-/**
- * Whether the page at `pathname` takes the whole screen on mobile, so the tab bar gives way to its own bottom bar
- *
- * @param pathname the current location's path
- * @returns true on the pages to create and edit a recipe
- */
-export function isFullScreenPage(pathname: string): boolean {
-    return FULL_SCREEN_PAGES.some((page) => page.test(pathname));
 }

@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { APP_NAV, isNavActive } from "./app-nav.ts";
-
-describe("APP_NAV", () => {
-    it("lists Recipes then Tags", () => {
-        expect(APP_NAV.map((entry) => entry.to)).toEqual(["/app/recipes", "/app/tags"]);
-    });
-});
+import { isNavActive } from "./app-nav.ts";
 
 describe("isNavActive", () => {
     it("is active on the entry's own page", () => {

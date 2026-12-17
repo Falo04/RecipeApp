@@ -140,6 +140,22 @@ describe("startTheme", () => {
         expect(readThemeChoice(storage)).toBe("light");
     });
 
+    it("tells every subscriber about a new choice until it unsubscribes", () => {
+        const theme = startTheme({
+            storage: storageWith(),
+            darkQuery: fakeDarkQuery(false).query,
+            root: document.createElement("html"),
+        });
+        const seen: Array<string> = [];
+        const unsubscribe = theme.subscribe(() => seen.push(theme.choice()));
+
+        theme.setChoice("dark");
+        unsubscribe();
+        theme.setChoice("light");
+
+        expect(seen).toEqual(["dark"]);
+    });
+
     it("tells native controls which colour scheme is shown", () => {
         const root = document.createElement("html");
         startTheme({ storage: storageWith({ theme: "dark" }), darkQuery: fakeDarkQuery(false).query, root });

@@ -1,7 +1,6 @@
 import { createLazyFileRoute, Outlet } from "@tanstack/react-router";
 import { Suspense, useEffect } from "react";
-import { BaseLayout } from "@/components/layouts/base-layout";
-import { AppSidebar } from "@/components/shell/app-sidebar.tsx";
+import { AppShell } from "@/components/shell/app-shell.tsx";
 import { useGetMe } from "@/api/generated/endpoints";
 import WS from "@/api/websockets";
 import { Spinner } from "@/components/ui/spinner.tsx";
@@ -28,11 +27,11 @@ function AppLayout() {
     }
 
     return (
-        <BaseLayout sidebar={<AppSidebar />}>
+        <AppShell>
             <Suspense>
                 <Outlet />
             </Suspense>
-        </BaseLayout>
+        </AppShell>
     );
 }
 

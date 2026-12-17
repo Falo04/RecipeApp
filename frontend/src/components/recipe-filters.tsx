@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input.tsx";
 import { Button, buttonVariants } from "@/components/ui/button.tsx";
 import { FilterPicker } from "@/components/filter-picker.tsx";
 import { RemovableChip } from "@/components/removable-chip.tsx";
+import { useSearchFocus } from "@/components/shell/use-search-focus.ts";
 import { type FilteredRecipes, NO_FILTER, type RecipeFilter } from "@/utils/recipe-filter.ts";
 import { tagVariant } from "@/utils/tag-variant.ts";
 
@@ -37,6 +38,7 @@ export function RecipeFilters(props: RecipeFiltersProps) {
 
     const [search, setSearch] = React.useState(filter.search ?? "");
     const sentSearch = React.useRef(search);
+    const searchRef = useSearchFocus();
     React.useEffect(() => {
         const next = filter.search ?? "";
         if (next !== sentSearch.current) {
@@ -56,9 +58,7 @@ export function RecipeFilters(props: RecipeFiltersProps) {
 
     return (
         <div
-            className={
-                "bg-background sticky top-0 z-10 -mx-4 flex flex-col gap-3 px-4 py-2 md:-mx-6 md:px-6 lg:-mx-10 lg:px-10"
-            }
+            className={"bg-background sticky top-14 z-10 -mx-4 flex flex-col gap-3 px-4 py-2 md:top-0 md:-mx-8 md:px-8"}
         >
             <div className={"relative"}>
                 <SearchIcon
@@ -67,6 +67,7 @@ export function RecipeFilters(props: RecipeFiltersProps) {
                     }
                 />
                 <Input
+                    ref={searchRef}
                     type={"search"}
                     value={search}
                     placeholder={t("label.search-recipes")}

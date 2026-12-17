@@ -1,34 +1,43 @@
 {
     "accessibility": {
-        "account-menu": "Kontomen\u00fc",
         "actions": "Aktionen",
         "back": "Zur\u00fcck",
         "main-navigation": "Hauptnavigation",
         "open-menu": "Men\u00fc \u00f6ffnen",
         "remove": "Entfernen",
-        "remove-entry": "{{name}} entfernen"
+        "remove-entry": "{{name}} entfernen",
+        "theme": "Darstellung: {{theme}}"
     },
     "button": {
-        "account": "Konto",
         "close": "Schlie\u00dfen",
         "logout": "Abmelden",
+        "new-recipe": "Neues Rezept",
         "show-recipes_one": "{{count}} Rezept anzeigen",
         "show-recipes_other": "{{count}} Rezepte anzeigen"
     },
     "error": {
         "stepper-message": "Fehler, bitte korrekte Informationen angeben"
     },
+    "heading": {
+        "library": "Bibliothek"
+    },
     "label": {
         "color": "Farbe",
         "coming-later": "Kommt sp\u00e4ter",
         "description": "Beschreibung",
+        "meal-plan": "Essensplan",
         "name": "Name",
         "next": "N\u00e4chste Seite",
         "none": "Keine",
         "nothing-found": "Nichts gefunden",
         "prev": "Vorherige Seite",
         "search": "Suchen",
-        "steps": "Schritt"
+        "shopping-list": "Einkaufsliste",
+        "steps": "Schritt",
+        "theme-dark": "Dunkel",
+        "theme-light": "Hell",
+        "theme-system": "System",
+        "what-to-cook": "Was koche ich?"
     },
     "menu": {
         "app-title": "Taverna",

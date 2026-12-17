@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { getGetMeQueryKey } from "@/api/generated/endpoints.ts";
 import { renderApp, TEST_ACCOUNT } from "@/test/render-app.tsx";
 import { startTheme } from "@/theme.ts";
 import { AccountPage } from "./account-page.tsx";
@@ -8,6 +9,7 @@ import { AccountPage } from "./account-page.tsx";
 afterEach(() => {
     cleanup();
     localStorage.clear();
+    vi.unstubAllGlobals();
 });
 
 /** A theme running on a fresh root element, with the system asking for a light theme */
@@ -51,5 +53,17 @@ describe("AccountPage", () => {
 
         await screen.findByText(TEST_ACCOUNT.name);
         expect(screen.queryByRole("button", { name: /save|update/i })).toBeNull();
+    });
+
+    it("logs out, forgets every cached query and leaves the app", async () => {
+        const fetch = vi.fn(async () => new Response("", { status: 200 }));
+        vi.stubGlobal("fetch", fetch);
+        const { router, queryClient } = renderApp(<AccountPage />, "/app/account", lightSystemTheme().theme);
+
+        fireEvent.click(await screen.findByRole("button", { name: "Log out" }));
+
+        await waitFor(() => expect(router.state.location.pathname).toBe("/"));
+        expect(fetch).toHaveBeenCalledWith("/api/frontend/v1/oidc/logout", expect.objectContaining({ method: "POST" }));
+        expect(queryClient.getQueryData(getGetMeQueryKey())).toBeUndefined();
     });
 });
