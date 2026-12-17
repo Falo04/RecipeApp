@@ -9,7 +9,7 @@ For work that spans both, the backend part lands first, by the user; then the ag
 
 ### Issue tracker
 
-Issues are tracked in GitHub Issues on Falo04/RecipeApp, using the `gh` CLI. See `docs/agents/issue-tracker.md`.
+Issues, specs and their parent issues live in GitHub Issues on Falo04/RecipeApp, using the `gh` CLI: read the open parent issue before writing a spec or ticket. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
@@ -17,4 +17,4 @@ Uses the five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `
 
 ### Domain docs
 
-Single-context: `GLOSSARY.md` and `docs/adr/` live at the repo root. See `docs/agents/domain.md`.
+Single-context: `GLOSSARY.md` and `docs/adr/` live at the repo root; read the ADRs before designing a screen or a flow. See `docs/agents/domain.md`.

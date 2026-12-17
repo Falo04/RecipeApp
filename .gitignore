@@ -1,6 +1,7 @@
 app.env
 target/
 .idea
+.pnpm-store/
 
 data/certs/*
 data/nginx/recipe-dev.crt

@@ -21,6 +21,27 @@ export default defineConfig([
         rules: {
             "no-console": ["warn", { allow: ["info", "warn", "error"] }],
             "no-alert": "warn",
+            "no-restricted-imports": [
+                "error",
+                {
+                    patterns: [
+                        {
+                            group: [
+                                "**/ui/dialog*",
+                                "**/ui/alert-dialog*",
+                                "**/ui/sheet*",
+                                "**/ui/drawer*",
+                                "**/responsive-dialog*",
+                                "**/components/dialogs/*",
+                                "@base-ui/react/dialog",
+                                "@base-ui/react/alert-dialog",
+                                "vaul",
+                            ],
+                            message: "No dialogs: open the flow inline or as its own page.",
+                        },
+                    ],
+                },
+            ],
 
             // TypeScript
             "@typescript-eslint/no-empty-interface": "warn",
@@ -37,5 +58,15 @@ export default defineConfig([
             "jsdoc/require-param": "off",
             "jsdoc/tag-lines": ["warn", "any", { startLines: 1 }],
         },
+    },
+    {
+        files: [
+            "src/components/dialogs/*.tsx",
+            "src/components/recipe-table.tsx",
+            "src/routes/_app/app/recipes/$recipeId/_recipes/index.tsx",
+            "src/routes/_app/app/tags/$tagId/_tag/index.tsx",
+            "src/routes/_app/app/tags/index.tsx",
+        ],
+        rules: { "no-restricted-imports": "off" },
     },
 ]);

@@ -15,6 +15,14 @@ predates a rule stays as it is until a change touches it.
   second sentence. This covers UI strings, comments and doc comments; the em dash (—)
   and the parenthetical en dash (–) are out. Number ranges keep the en dash ("5–20 €").
 
+## Code shape
+
+- **Helpers**: write logic inline where it is used. A small helper used once or
+  twice is a finding: inline it. Extract a utility function only once the same
+  logic is needed in more than a few places, or when it is a real unit worth its
+  own tests (e.g. filtering, parsing). Reading one feature must not mean hopping
+  through a chain of tiny one-line wrappers across files.
+
 ## Rust
 
 - **Docs**: services set `#![warn(missing_docs)]`; `just doc` fails on broken
@@ -52,11 +60,17 @@ predates a rule stays as it is until a change touches it.
   with `activeOptions={{ exact: true }}`; pointed at a section, fuzzy matching would
   keep it highlighted throughout that section. Section defaults are chosen by index
   routes and their redirects (`/admin` -> `/admin/items`).
+- **No dialogs**: a flow opens inline
+  where it was started (a row that expands into its editor, a section that unfolds
+  below its button, a destructive button that turns into "Delete for good?" +
+  Cancel) or is a page of its own. Dialog, sheet and drawer imports are banned by
+  eslint _(checked)_; the files exempted at the end of `eslint.config.js` predate the
+  rule, and that list only shrinks.
 
 ### i18n
 
 - **Keys**: exactly `category.slug`. The category is
-  one of `heading` (headings, dialog titles), `label` (labels, short notes), `button`
+  one of `heading` (headings, section titles), `label` (labels, short notes), `button`
   (anything clickable: buttons, links, menu items), `description` (longer text),
   `error`, `toast`, `accessibility` (e.g. `aria-label`). The slug is kebab-case;
   i18next plural suffixes (`label.positions_one`) belong to it.
