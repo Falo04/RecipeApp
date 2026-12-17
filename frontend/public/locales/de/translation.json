@@ -20,6 +20,7 @@
     },
     "label": {
         "color": "Farbe",
+        "coming-later": "Kommt sp\u00e4ter",
         "description": "Beschreibung",
         "name": "Name",
         "next": "N\u00e4chste Seite",

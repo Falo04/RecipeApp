@@ -20,6 +20,7 @@
     },
     "label": {
         "color": "Color",
+        "coming-later": "Coming later",
         "description": "Description",
         "name": "Name",
         "next": "Next Page",

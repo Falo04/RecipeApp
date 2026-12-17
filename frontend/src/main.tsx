@@ -9,6 +9,7 @@ import { routeTree } from "./routeTree.gen";
 import "./i18n";
 import "./styles.css";
 import { Toaster } from "sonner";
+import { LucideProvider } from "lucide-react";
 import { createQueryClient } from "./api/query-client.ts";
 import { refreshOnDataChanges } from "./api/data-changes.ts";
 import WS from "./api/websockets.ts";
@@ -46,10 +47,12 @@ if (rootElement && !rootElement.innerHTML) {
     const root = ReactDOM.createRoot(rootElement);
     root.render(
         <StrictMode>
-            <QueryClientProvider client={queryClient}>
-                <Toaster richColors expand={true} />
-                <RouterProvider router={router} />
-            </QueryClientProvider>
+            <LucideProvider strokeWidth={1.5}>
+                <QueryClientProvider client={queryClient}>
+                    <Toaster richColors expand={true} />
+                    <RouterProvider router={router} />
+                </QueryClientProvider>
+            </LucideProvider>
         </StrictMode>,
     );
 }
