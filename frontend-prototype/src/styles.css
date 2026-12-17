@@ -1,0 +1,150 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/fraunces";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+    --bg: oklch(0.955 0.016 80);
+    --panel: oklch(0.975 0.012 85);
+    --card: oklch(0.99 0.006 85);
+    --table: oklch(0.925 0.02 72);
+    --ink: oklch(0.25 0.02 50);
+    --muted: oklch(0.5 0.025 55);
+    --line: oklch(0.25 0.02 50 / 10%);
+    --hover: oklch(0.25 0.02 50 / 5%);
+    --accent: oklch(0.55 0.14 40);
+    --accent-ink: oklch(0.99 0.006 85);
+    --accent-soft: oklch(0.55 0.14 40 / 11%);
+    --accent-text: oklch(0.48 0.14 40);
+    --good: oklch(0.52 0.11 145);
+    --bad: oklch(0.55 0.2 27);
+    --star: oklch(0.72 0.14 75);
+    --overlay: oklch(0.99 0.006 85 / 92%);
+    --shadow: 0 1px 2px oklch(0.25 0.02 50 / 6%);
+    --shadow-float: 0 8px 24px oklch(0.25 0.02 50 / 10%);
+}
+
+.dark {
+    --bg: oklch(0.18 0.01 55);
+    --panel: oklch(0.22 0.012 55);
+    --card: oklch(0.25 0.013 55);
+    --table: oklch(0.27 0.014 55);
+    --ink: oklch(0.95 0.012 80);
+    --muted: oklch(0.74 0.02 70);
+    --line: oklch(0.95 0.012 80 / 9%);
+    --hover: oklch(0.95 0.012 80 / 6%);
+    --accent: oklch(0.7 0.13 42);
+    --accent-ink: oklch(0.2 0.02 45);
+    --accent-soft: oklch(0.7 0.13 42 / 16%);
+    --accent-text: oklch(0.77 0.12 45);
+    --good: oklch(0.74 0.12 150);
+    --bad: oklch(0.68 0.18 25);
+    --star: oklch(0.78 0.13 78);
+    --overlay: oklch(0.25 0.013 55 / 92%);
+    --shadow: 0 0 0 transparent;
+    --shadow-float: 0 8px 24px oklch(0 0 0 / 35%);
+}
+
+@theme inline {
+    --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+    --font-serif: "Fraunces Variable", Georgia, serif;
+    --color-bg: var(--bg);
+    --color-panel: var(--panel);
+    --color-card: var(--card);
+    --color-table: var(--table);
+    --color-ink: var(--ink);
+    --color-muted: var(--muted);
+    --color-line: var(--line);
+    --color-hover: var(--hover);
+    --color-accent: var(--accent);
+    --color-accent-ink: var(--accent-ink);
+    --color-accent-soft: var(--accent-soft);
+    --color-accent-text: var(--accent-text);
+    --color-good: var(--good);
+    --color-bad: var(--bad);
+    --color-star: var(--star);
+    --shadow-soft: var(--shadow);
+    --shadow-float: var(--shadow-float);
+    --radius-ctl: 10px;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+    .lucide {
+        stroke-width: 1.5;
+    }
+    :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+    }
+}
+
+html {
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    @apply bg-bg text-ink font-sans antialiased;
+    font-size: 14px;
+    transition: background-color 320ms var(--ease-out);
+}
+
+.num {
+    font-variant-numeric: tabular-nums;
+}
+
+.press {
+    transition:
+        transform 120ms var(--ease-out),
+        background-color 160ms var(--ease-out),
+        color 160ms var(--ease-out),
+        border-color 160ms var(--ease-out);
+}
+.press:active {
+    transform: scale(0.97);
+}
+
+.overlay {
+    background: var(--overlay);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+.no-scrollbar {
+    scrollbar-width: none;
+}
+
+@keyframes page-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+}
+.page-in {
+    animation: page-in 320ms var(--ease-out);
+}
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+}
+@keyframes slide-in-left {
+    from {
+        transform: translateX(-100%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 120ms !important;
+        transition-duration: 120ms !important;
+    }
+}

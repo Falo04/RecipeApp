@@ -66,3 +66,10 @@ test *args:
 [doc('Audit dependencies for advisories, licenses and sources')]
 deny:
     cargo deny check
+
+# ---------------------------------------------------------------- prototype
+
+[group('prototype')]
+[doc('PROTOTYPE: run the throwaway UI shell prototype (hardcoded data) on http://localhost:5199')]
+prototype-ui:
+    cd frontend-prototype && pnpm install && pnpm dev
