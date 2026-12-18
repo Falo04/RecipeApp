@@ -1,20 +1,25 @@
 {
-    "description": {
-        "profile": "Your name and email come from your sign-in provider."
+    "button": {
+        "edit": "Edit",
+        "sign-out": "Sign out"
     },
     "heading": {
         "appearance": "Appearance",
         "language": "Language",
-        "profile": "Profile",
+        "preferences": "Preferences",
+        "sign-in": "Sign-in",
         "title": "Account"
     },
     "label": {
+        "connected": "Connected",
         "dark": "Dark",
         "deutsch": "Deutsch",
-        "email": "Email",
         "english": "English",
         "light": "Light",
-        "name": "Name",
-        "system": "System"
+        "password": "Password",
+        "single-sign-on": "Single sign-on",
+        "system": "System",
+        "text-size": "Text size",
+        "text-size-default": "Default"
     }
 }
