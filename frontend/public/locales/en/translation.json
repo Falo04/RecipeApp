@@ -2,6 +2,7 @@
     "accessibility": {
         "actions": "Actions",
         "back": "Back",
+        "description": "Description",
         "main-navigation": "Main navigation",
         "open-menu": "Open menu",
         "remove": "Remove",
@@ -9,8 +10,11 @@
         "theme": "Theme: {{theme}}"
     },
     "button": {
-        "close": "Close",
+        "cancel": "Cancel",
+        "delete": "Delete",
+        "delete-confirm": "Delete for good?",
         "new-recipe": "New recipe",
+        "save": "Save",
         "show-recipes_one": "Show {{count}} recipe",
         "show-recipes_other": "Show {{count}} recipes"
     },
@@ -23,7 +27,6 @@
     "label": {
         "color": "Color",
         "coming-later": "Coming later",
-        "description": "Description",
         "ingredients": "Ingredients",
         "meal-plan": "Meal plan",
         "name": "Name",

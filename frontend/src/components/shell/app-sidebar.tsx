@@ -65,7 +65,7 @@ export function AppSidebar(props: AppSidebarProps) {
                 title={tg("button.new-recipe")}
                 onClick={props.onNavigate}
                 className={clsx(
-                    "bg-primary text-primary-foreground mb-4 flex h-9 items-center justify-center gap-3 rounded-lg text-[13px] font-medium transition-transform active:scale-[0.97]",
+                    "bg-primary text-primary-foreground mb-4 flex h-9 items-center justify-center gap-3 rounded-lg text-[13px] font-medium transition-transform active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100",
                     props.rail ? "lg:justify-start lg:px-3" : "justify-start px-3",
                 )}
             >

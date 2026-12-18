@@ -3,12 +3,8 @@
         "edit": "{{name}} bearbeiten"
     },
     "button": {
-        "cancel": "Abbrechen",
-        "delete": "L\u00f6schen",
-        "delete-confirm": "Endg\u00fcltig l\u00f6schen?",
         "keep": "Behalten",
-        "new": "Neuer Tag",
-        "save": "Speichern"
+        "new": "Neuer Tag"
     },
     "description": {
         "no-tags": "Du hast noch keine Tags gespeichert. Erstelle einen, um deine Rezepte zu organisieren."

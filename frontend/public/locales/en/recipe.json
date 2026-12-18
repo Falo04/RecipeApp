@@ -1,26 +1,26 @@
 {
     "accessibility": {
         "add-favourite": "Add to favourites",
+        "favourite": "Favourite",
         "filters": "Filters",
+        "have-ingredient": "Have {{name}}",
         "rating": "Rating",
         "remove-ingredient": "Remove ingredient",
-        "remove-step": "Remove step"
+        "remove-step": "Remove step",
+        "step": "Step",
+        "unit": "Unit"
     },
     "button": {
         "add-ingredient": "Add Ingredient",
         "add-photo": "Add a photo",
         "add-step": "Add Step",
         "all": "All",
-        "cancel": "Cancel",
         "change-photo": "Change photo",
         "cooked-this": "I cooked this",
         "create": "Create Recipe",
         "create-tag": "Create tag",
-        "delete": "Delete",
-        "delete-confirm": "Delete for good?",
         "easy": "Easy",
         "edit": "Edit",
-        "favourite": "Favourite",
         "favourites": "Favourites",
         "hard": "Hard",
         "import-link": "Import from link",
@@ -32,7 +32,6 @@
         "plan": "Plan",
         "reset-all": "Reset all",
         "reset-filters": "Reset filters",
-        "save": "Save",
         "shopping-list": "Shopping list",
         "start-cooking": "Start cooking"
     },
@@ -66,29 +65,24 @@
         "update": "Edit recipe"
     },
     "label": {
+        "amount": "Amount",
         "author": "By {{name}}",
         "cook": "Cook",
         "cook-min": "Cook min",
         "count-of-total": "{{count}} of {{total}}",
         "difficulty": "Difficulty",
         "get-an-idea": "Get an idea from your recipes",
+        "ingredient-name": "Ingredient Name",
         "last-cooked": "Last cooked",
         "not-sure": "Not sure what to cook?",
         "prep": "Prep",
         "prep-min": "Prep min",
+        "recipe-description": "Description of the Recipe",
         "search-recipes": "Search recipes",
         "servings": "Servings",
+        "step-describe": "Describe this step",
         "tag-name": "Tag name",
         "write-it": "Write it"
-    },
-    "placeholder": {
-        "amount": "Amount",
-        "description": "Description of the Recipe",
-        "name": "Name of the Recipe",
-        "name-ingredients": "Ingredient Name",
-        "step": "Step",
-        "step-describe": "Describe this step",
-        "unit": "Unit"
     },
     "toast": {
         "created-success": "Recipe was created successfully",

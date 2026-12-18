@@ -13,8 +13,10 @@ import {
 } from "@/api/generated/endpoints";
 import { isFormError } from "@/api/form.ts";
 import { GreyedOut } from "@/components/greyed-out.tsx";
+import { TagColorPicker } from "@/components/tag-color-picker.tsx";
 import HeadingLayout from "@/components/layouts/heading-layout.tsx";
 import { Button } from "@/components/ui/button";
+import { SECTION_HEADING } from "@/components/ui/heading.tsx";
 import { Spinner } from "@/components/ui/spinner.tsx";
 import { ErrorMessage } from "@/components/ui/text.tsx";
 import { TAG_DOT } from "@/utils/tag-dot.ts";
@@ -27,9 +29,6 @@ import { toast } from "sonner";
 
 /** The look of a text field on the form */
 const FIELD = "bg-card rounded-lg border outline-none focus-visible:ring-2 focus-visible:ring-ring/30";
-
-/** The look of a section label on the form */
-const SECTION_LABEL = "text-muted-foreground mt-8 mb-2 px-1 text-[13px] font-medium";
 
 /**
  * The properties for {@link RecipeForm}
@@ -135,7 +134,7 @@ export function RecipeForm(props: RecipeFormProps) {
                         {(isSubmitting) => (
                             <Button type="submit" size="lg" disabled={isSubmitting}>
                                 {isSubmitting && <Spinner />}
-                                {t("button.save")}
+                                {tg("button.save")}
                             </Button>
                         )}
                     </form.Subscribe>
@@ -213,8 +212,8 @@ export function RecipeForm(props: RecipeFormProps) {
                                     rows={3}
                                     value={field.state.value}
                                     onChange={(e) => field.handleChange(e.target.value)}
-                                    placeholder={t("placeholder.description")}
-                                    aria-label={tg("label.description")}
+                                    placeholder={t("label.recipe-description")}
+                                    aria-label={tg("accessibility.description")}
                                     aria-invalid={field.state.meta.errors.length > 0}
                                     className={cn(FIELD, "w-full resize-none p-3")}
                                 />
@@ -258,7 +257,7 @@ export function RecipeForm(props: RecipeFormProps) {
                 </div>
 
                 <section>
-                    <h2 className={SECTION_LABEL}>{tg("menu.tags")}</h2>
+                    <h2 className={SECTION_HEADING}>{tg("menu.tags")}</h2>
                     <form.Field name="tags">
                         {(field) => (
                             <TagChooser
@@ -271,7 +270,7 @@ export function RecipeForm(props: RecipeFormProps) {
                 </section>
 
                 <section>
-                    <h2 className={SECTION_LABEL}>{t("heading.ingredients")}</h2>
+                    <h2 className={SECTION_HEADING}>{t("heading.ingredients")}</h2>
                     <form.Field name="ingredients" mode="array">
                         {(ingredients) => (
                             <div className={"bg-card overflow-hidden rounded-2xl border shadow-sm"}>
@@ -302,8 +301,8 @@ export function RecipeForm(props: RecipeFormProps) {
                                                         }}
                                                         value={f.state.value}
                                                         onChange={(e) => f.handleChange(e.target.value)}
-                                                        placeholder={t("placeholder.name-ingredients")}
-                                                        aria-label={t("placeholder.name-ingredients")}
+                                                        placeholder={t("label.ingredient-name")}
+                                                        aria-label={t("label.ingredient-name")}
                                                         aria-invalid={f.state.meta.errors.length > 0}
                                                         className={
                                                             "placeholder:text-muted-foreground h-12 min-w-0 flex-1 bg-transparent outline-none"
@@ -330,8 +329,8 @@ export function RecipeForm(props: RecipeFormProps) {
                                                         onChange={(e) =>
                                                             f.handleChange(Number.parseInt(e.target.value, 10) || 0)
                                                         }
-                                                        placeholder={t("placeholder.amount")}
-                                                        aria-label={t("placeholder.amount")}
+                                                        placeholder={t("label.amount")}
+                                                        aria-label={t("label.amount")}
                                                         aria-invalid={f.state.meta.errors.length > 0}
                                                         className={
                                                             "placeholder:text-muted-foreground h-12 w-16 bg-transparent text-right tabular-nums outline-none"
@@ -344,7 +343,7 @@ export function RecipeForm(props: RecipeFormProps) {
                                                     <select
                                                         value={f.state.value}
                                                         onChange={(e) => f.handleChange(e.target.value as Units)}
-                                                        aria-label={t("placeholder.unit")}
+                                                        aria-label={t("accessibility.unit")}
                                                         className={"h-12 w-28 bg-transparent outline-none"}
                                                     >
                                                         {Object.values(Units).map((unit) => (
@@ -402,7 +401,7 @@ export function RecipeForm(props: RecipeFormProps) {
                 </section>
 
                 <section>
-                    <h2 className={SECTION_LABEL}>{t("heading.steps")}</h2>
+                    <h2 className={SECTION_HEADING}>{t("heading.steps")}</h2>
                     <form.Field name="steps" mode="array">
                         {(steps) => (
                             <div className={"flex flex-col gap-2"}>
@@ -440,8 +439,8 @@ export function RecipeForm(props: RecipeFormProps) {
                                                             rows={2}
                                                             value={f.state.value}
                                                             onChange={(e) => f.handleChange(e.target.value)}
-                                                            placeholder={t("placeholder.step-describe")}
-                                                            aria-label={t("placeholder.step")}
+                                                            placeholder={t("label.step-describe")}
+                                                            aria-label={t("accessibility.step")}
                                                             aria-invalid={f.state.meta.errors.length > 0}
                                                             className={
                                                                 "placeholder:text-muted-foreground resize-none bg-transparent leading-6 outline-none"
@@ -588,28 +587,10 @@ function TagChooser(props: TagChooserProps) {
                         className={cn(FIELD, "h-11 w-full px-3")}
                     />
                     {nameTaken && <ErrorMessage>{t("error.tag-name-already-exists")}</ErrorMessage>}
-                    <div role={"radiogroup"} aria-label={tg("label.color")} className={"flex flex-wrap gap-2"}>
-                        {Object.values(TagColors).map((color) => (
-                            <button
-                                key={color}
-                                type={"button"}
-                                role={"radio"}
-                                aria-checked={newTag.color === color}
-                                aria-label={color}
-                                title={color}
-                                onClick={() => setNewTag({ ...newTag, color })}
-                                className={cn(
-                                    "grid size-8 place-items-center rounded-full border",
-                                    newTag.color === color ? "border-foreground" : "border-transparent",
-                                )}
-                            >
-                                <span className={cn("size-4 rounded-full", TAG_DOT[color])} />
-                            </button>
-                        ))}
-                    </div>
+                    <TagColorPicker value={newTag.color} onChange={(color) => setNewTag({ ...newTag, color })} />
                     <div className={"flex justify-end gap-2"}>
                         <Button type="button" variant="ghost" onClick={() => setNewTag(null)}>
-                            {t("button.cancel")}
+                            {tg("button.cancel")}
                         </Button>
                         <Button
                             type="button"

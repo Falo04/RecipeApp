@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button.tsx";
 import { GreyedOut } from "@/components/greyed-out.tsx";
 import HeadingLayout from "@/components/layouts/heading-layout.tsx";
 import { SegmentedControl } from "@/components/segmented-control.tsx";
+import { SECTION_HEADING } from "@/components/ui/heading.tsx";
 import { APP_NAV } from "@/components/shell/app-nav.ts";
 import type { ThemeChoice } from "@/theme.ts";
 import { initials } from "@/utils/initials.ts";
@@ -25,7 +26,6 @@ import { initials } from "@/utils/initials.ts";
 /** The languages the app is translated into */
 type Language = "de" | "en";
 
-const SECTION_HEADING = "text-muted-foreground mt-8 mb-2 px-1 text-[13px] font-medium";
 const CARD = "bg-card flex flex-col divide-y overflow-hidden rounded-2xl border shadow-sm";
 const ROW = "flex min-h-13 w-full items-center gap-3 px-4 text-left";
 

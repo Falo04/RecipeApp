@@ -3,12 +3,8 @@
         "edit": "Edit {{name}}"
     },
     "button": {
-        "cancel": "Cancel",
-        "delete": "Delete",
-        "delete-confirm": "Delete for good?",
         "keep": "Keep",
-        "new": "New tag",
-        "save": "Save"
+        "new": "New tag"
     },
     "description": {
         "no-tags": "You haven't stored any tags. Create one to organize your recipes."

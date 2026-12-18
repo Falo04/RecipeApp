@@ -2,6 +2,7 @@
     "accessibility": {
         "actions": "Aktionen",
         "back": "Zur\u00fcck",
+        "description": "Beschreibung",
         "main-navigation": "Hauptnavigation",
         "open-menu": "Men\u00fc \u00f6ffnen",
         "remove": "Entfernen",
@@ -9,8 +10,11 @@
         "theme": "Darstellung: {{theme}}"
     },
     "button": {
-        "close": "Schlie\u00dfen",
+        "cancel": "Abbrechen",
+        "delete": "L\u00f6schen",
+        "delete-confirm": "Endg\u00fcltig l\u00f6schen?",
         "new-recipe": "Neues Rezept",
+        "save": "Speichern",
         "show-recipes_one": "{{count}} Rezept anzeigen",
         "show-recipes_other": "{{count}} Rezepte anzeigen"
     },
@@ -23,7 +27,6 @@
     "label": {
         "color": "Farbe",
         "coming-later": "Kommt sp\u00e4ter",
-        "description": "Beschreibung",
         "ingredients": "Zutaten",
         "meal-plan": "Essensplan",
         "name": "Name",

@@ -95,6 +95,19 @@ describe("RecipeDetail", () => {
         expect(screen.getByText("Last cooked –").closest("[aria-disabled=true]")).not.toBeNull();
     });
 
+    it("greys out ticking off the ingredients you have", async () => {
+        renderApp(<RecipeDetail recipe={PASTA} />);
+
+        const ingredients = within(await screen.findByRole("region", { name: "Ingredients" }));
+        for (const name of ["Have Spaghetti", "Have Tomato"]) {
+            const checkbox = ingredients.getByRole("checkbox", { name }) as HTMLInputElement;
+            expect(checkbox.getAttribute("aria-disabled")).toBe("true");
+            fireEvent.click(checkbox);
+            expect(checkbox.checked).toBe(false);
+        }
+        expect(ingredients.getByText("0/2").closest("[aria-disabled=true]")).not.toBeNull();
+    });
+
     it("asks for an inline confirmation before deleting, and Cancel brings the button back", async () => {
         const fetch = vi.fn(async () => new Response("", { status: 200 }));
         vi.stubGlobal("fetch", fetch);

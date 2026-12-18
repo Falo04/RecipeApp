@@ -10,9 +10,10 @@ import {
 } from "@/api/generated/endpoints.ts";
 import { renderApp } from "@/test/render-app.tsx";
 import { startTheme } from "@/theme.ts";
+import { filterRecipes, NO_FILTER } from "@/utils/recipe-filter.ts";
+import { RecipeFilters } from "@/components/recipe-filters.tsx";
 import { AppShell } from "./app-shell.tsx";
 import { usePageHeader } from "./use-page-header.ts";
-import { useSearchFocus } from "./use-search-focus.ts";
 
 beforeEach(() => {
     vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} }));
@@ -182,10 +183,17 @@ describe("AppShell page header", () => {
     });
 });
 
-/** A page with a search field that the shell's search button focuses */
+/** The recipe list's filters, whose search field the shell's search button focuses */
 function SearchPage() {
-    const searchRef = useSearchFocus();
-    return <input aria-label={"Search recipes"} ref={searchRef} />;
+    return (
+        <RecipeFilters
+            filter={NO_FILTER}
+            onChange={() => {}}
+            result={filterRecipes([], NO_FILTER)}
+            tags={[]}
+            ingredients={[]}
+        />
+    );
 }
 
 describe("AppShell search button", () => {

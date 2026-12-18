@@ -45,7 +45,7 @@ export function RecipeDetail(props: RecipeDetailProps) {
     usePageHeader([{ label: tg("menu.recipes"), link: { to: "/app/recipes", search: {} } }, { label: recipe.name }]);
 
     const overlay =
-        "bg-background/80 text-foreground grid size-10 place-items-center rounded-full border backdrop-blur-md transition-transform active:scale-[0.97]";
+        "bg-background/80 text-foreground grid size-10 place-items-center rounded-full border backdrop-blur-md transition-transform active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100";
     const secondaryAction =
         "bg-card hover:bg-muted flex h-12 items-center justify-center gap-2 rounded-lg border text-[13px] font-medium";
     const sectionCard = "bg-card rounded-2xl border shadow-xs";
@@ -65,7 +65,7 @@ export function RecipeDetail(props: RecipeDetailProps) {
                 </Link>
                 <div className={"absolute top-3 right-3 flex gap-2"}>
                     <GreyedOut>
-                        <button type={"button"} aria-label={t("button.favourite")} className={overlay}>
+                        <button type={"button"} aria-label={t("accessibility.favourite")} className={overlay}>
                             <HeartIcon className={"size-[18px]"} />
                         </button>
                     </GreyedOut>
@@ -181,9 +181,11 @@ export function RecipeDetail(props: RecipeDetailProps) {
                         <h2 id={`${recipe.uuid}-ingredients`} className={"text-[16px] font-medium"}>
                             {t("heading.ingredients")}
                         </h2>
-                        <span className={"text-muted-foreground text-[12px] tabular-nums"}>
-                            {recipe.ingredients.length}
-                        </span>
+                        <GreyedOut>
+                            <span className={"text-muted-foreground text-[12px] tabular-nums"}>
+                                {`0/${recipe.ingredients.length}`}
+                            </span>
+                        </GreyedOut>
                     </div>
                     {recipe.ingredients.length === 0 ? (
                         <Text>{tg("label.none")}</Text>
@@ -194,6 +196,13 @@ export function RecipeDetail(props: RecipeDetailProps) {
                                     key={ingredient.uuid ?? ingredient.name}
                                     className={"flex min-h-11 items-center gap-3"}
                                 >
+                                    <GreyedOut>
+                                        <input
+                                            type={"checkbox"}
+                                            aria-label={t("accessibility.have-ingredient", { name: ingredient.name })}
+                                            className={"size-5 shrink-0 appearance-none rounded-md border"}
+                                        />
+                                    </GreyedOut>
                                     <span className={"flex-1"}>{ingredient.name}</span>
                                     <span className={"text-[14px] tabular-nums"}>
                                         {ingredient.amount}
@@ -252,16 +261,16 @@ export function RecipeDetail(props: RecipeDetailProps) {
                             }
                         >
                             <Trash2Icon />
-                            {t("button.delete-confirm")}
+                            {tg("button.delete-confirm")}
                         </Button>
                         <Button variant={"outline"} size={"lg"} onClick={() => setConfirmDelete(false)}>
-                            {t("button.cancel")}
+                            {tg("button.cancel")}
                         </Button>
                     </>
                 ) : (
                     <Button variant={"ghost"} size={"lg"} onClick={() => setConfirmDelete(true)}>
                         <Trash2Icon />
-                        {t("button.delete")}
+                        {tg("button.delete")}
                     </Button>
                 )}
             </div>

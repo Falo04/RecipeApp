@@ -1,5 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
+import { useRouterState } from "@tanstack/react-router";
 import { ChevronDownIcon, HeartIcon, SearchIcon } from "lucide-react";
 import type { SimpleIngredient, SimpleTag } from "@/api/generated/endpoints.ts";
 import { Input } from "@/components/ui/input.tsx";
@@ -7,10 +8,16 @@ import { Button } from "@/components/ui/button.tsx";
 import { FilterPickerPanel } from "@/components/filter-picker.tsx";
 import { GreyedOut } from "@/components/greyed-out.tsx";
 import { RemovableChip } from "@/components/removable-chip.tsx";
-import { useSearchFocus } from "@/components/shell/use-search-focus.ts";
 import { type FilteredRecipes, NO_FILTER, type RecipeFilter } from "@/utils/recipe-filter.ts";
 import { TAG_DOT } from "@/utils/tag-dot.ts";
 import { cn } from "@/utils/utils.ts";
+
+declare module "@tanstack/react-router" {
+    interface HistoryState {
+        /** Set by the shell's search button: the recipe list focuses its search field */
+        focusSearch?: boolean;
+    }
+}
 
 /** Classes of every filter chip */
 const CHIP =
@@ -48,7 +55,13 @@ export function RecipeFilters(props: RecipeFiltersProps) {
 
     const [search, setSearch] = React.useState(filter.search ?? "");
     const sentSearch = React.useRef(search);
-    const searchRef = useSearchFocus();
+    const searchRef = React.useRef<HTMLInputElement>(null);
+    const focusSearchRequest = useRouterState({
+        select: (state) => (state.location.state.focusSearch ? state.location.state.__TSR_key : undefined),
+    });
+    React.useEffect(() => {
+        if (focusSearchRequest !== undefined) searchRef.current?.focus();
+    }, [focusSearchRequest]);
     React.useEffect(() => {
         const next = filter.search ?? "";
         if (next !== sentSearch.current) {
@@ -120,7 +133,12 @@ export function RecipeFilters(props: RecipeFiltersProps) {
                 >
                     {t("button.ingredients")}
                     {ingredients.length > 0 && <span className={"tabular-nums"}>{ingredients.length}</span>}
-                    <ChevronDownIcon className={cn("size-3.5 transition-transform", pickerOpen && "rotate-180")} />
+                    <ChevronDownIcon
+                        className={cn(
+                            "size-3.5 transition-transform motion-reduce:transition-none",
+                            pickerOpen && "rotate-180",
+                        )}
+                    />
                 </button>
             </div>
 

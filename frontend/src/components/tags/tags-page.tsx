@@ -21,6 +21,7 @@ import { ErrorMessage } from "@/components/ui/text.tsx";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty.tsx";
 import { filterRecipes, NO_FILTER } from "@/utils/recipe-filter.ts";
 import { TAG_DOT } from "@/utils/tag-dot.ts";
+import { TagColorPicker } from "@/components/tag-color-picker.tsx";
 
 /**
  * The Tags page: every tag with how many recipes carry it; creating, editing and deleting happen inline
@@ -165,39 +166,13 @@ function TagEditor(props: TagEditorProps) {
                 />
                 {error && <ErrorMessage>{error}</ErrorMessage>}
             </div>
-            <fieldset className={"flex flex-col gap-2"}>
-                <legend className={"text-muted-foreground mb-2 px-1 text-[13px] font-medium"}>
-                    {tg("label.color")}
-                </legend>
-                <div className={"flex flex-wrap gap-1"}>
-                    {Object.values(TagColors).map((option) => (
-                        <label
-                            key={option}
-                            title={option}
-                            className={
-                                "has-checked:ring-primary has-focus-visible:outline-ring grid size-8 cursor-pointer place-items-center rounded-full has-checked:ring-2 has-focus-visible:outline-2"
-                            }
-                        >
-                            <input
-                                type={"radio"}
-                                name={`${id}-color`}
-                                value={option}
-                                aria-label={option}
-                                checked={color === option}
-                                onChange={() => setColor(option)}
-                                className={"sr-only"}
-                            />
-                            <span className={clsx("size-4 rounded-full", TAG_DOT[option])} />
-                        </label>
-                    ))}
-                </div>
-            </fieldset>
+            <TagColorPicker value={color} onChange={setColor} />
             <div className={"flex flex-wrap items-center gap-2"}>
                 <Button type={"submit"} className={"h-9 px-4"}>
-                    {t("button.save")}
+                    {tg("button.save")}
                 </Button>
                 <Button type={"button"} variant={"ghost"} className={"h-9 px-4"} onClick={props.onClose}>
-                    {t("button.cancel")}
+                    {tg("button.cancel")}
                 </Button>
                 {props.tag && (
                     <div className={"ml-auto flex gap-2"}>
@@ -213,7 +188,7 @@ function TagEditor(props: TagEditorProps) {
                                         props.onClose();
                                     }}
                                 >
-                                    {t("button.delete-confirm")}
+                                    {tg("button.delete-confirm")}
                                 </Button>
                                 <Button
                                     type={"button"}
@@ -231,7 +206,7 @@ function TagEditor(props: TagEditorProps) {
                                 className={"h-9 px-4"}
                                 onClick={() => setConfirmDelete(true)}
                             >
-                                {t("button.delete")}
+                                {tg("button.delete")}
                             </Button>
                         )}
                     </div>
