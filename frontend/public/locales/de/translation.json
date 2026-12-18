@@ -10,7 +10,6 @@
     },
     "button": {
         "close": "Schlie\u00dfen",
-        "logout": "Abmelden",
         "new-recipe": "Neues Rezept",
         "show-recipes_one": "{{count}} Rezept anzeigen",
         "show-recipes_other": "{{count}} Rezepte anzeigen"
@@ -25,6 +24,7 @@
         "color": "Farbe",
         "coming-later": "Kommt sp\u00e4ter",
         "description": "Beschreibung",
+        "ingredients": "Zutaten",
         "meal-plan": "Essensplan",
         "name": "Name",
         "next": "N\u00e4chste Seite",

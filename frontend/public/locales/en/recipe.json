@@ -1,6 +1,8 @@
 {
     "accessibility": {
+        "add-favourite": "Add to favourites",
         "filters": "Filters",
+        "rating": "Rating",
         "remove-ingredient": "Remove ingredient",
         "remove-step": "Remove step"
     },
@@ -8,28 +10,35 @@
         "add-ingredient": "Add Ingredient",
         "add-photo": "Add a photo",
         "add-step": "Add Step",
+        "all": "All",
         "cancel": "Cancel",
+        "change-photo": "Change photo",
+        "cooked-this": "I cooked this",
         "create": "Create Recipe",
-        "create-short": "Add",
         "create-tag": "Create tag",
         "delete": "Delete",
+        "delete-confirm": "Delete for good?",
+        "easy": "Easy",
         "edit": "Edit",
+        "favourite": "Favourite",
+        "favourites": "Favourites",
+        "hard": "Hard",
         "import-link": "Import from link",
         "ingredients": "Ingredients",
-        "manage-tags": "Manage tags",
+        "max-1-h": "\u2264 1 h",
+        "max-30-min": "\u2264 30 min",
+        "medium": "Medium",
         "new-tag": "New tag",
+        "plan": "Plan",
         "reset-all": "Reset all",
         "reset-filters": "Reset filters",
         "save": "Save",
-        "tags": "Tags"
+        "shopping-list": "Shopping list",
+        "start-cooking": "Start cooking"
     },
     "description": {
         "no-matches": "Try a different search or fewer filters.",
         "no-recipes": "You haven't stored any recipes. Create your first one to get started."
-    },
-    "dialog": {
-        "delete-description": "Are you sure you want to delete this recipe? This action cannot be undone.",
-        "delete-title": "Delete Recipe"
     },
     "error": {
         "description-required": "A description is required for the recipe",
@@ -44,6 +53,7 @@
         "too-long": "Input is too long, it must be 255 characters or fewer"
     },
     "heading": {
+        "all-recipes": "All recipes",
         "create": "New recipe",
         "ingredients": "Ingredients",
         "ingredients-title": "Enter Your Ingredients",
@@ -56,10 +66,15 @@
         "update": "Edit recipe"
     },
     "label": {
+        "author": "By {{name}}",
+        "cook": "Cook",
         "cook-min": "Cook min",
-        "easy": "Easy",
-        "hard": "Hard",
-        "medium": "Medium",
+        "count-of-total": "{{count}} of {{total}}",
+        "difficulty": "Difficulty",
+        "get-an-idea": "Get an idea from your recipes",
+        "last-cooked": "Last cooked",
+        "not-sure": "Not sure what to cook?",
+        "prep": "Prep",
         "prep-min": "Prep min",
         "search-recipes": "Search recipes",
         "servings": "Servings",

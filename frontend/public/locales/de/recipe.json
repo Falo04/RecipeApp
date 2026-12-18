@@ -1,6 +1,8 @@
 {
     "accessibility": {
+        "add-favourite": "Zu Favoriten hinzuf\u00fcgen",
         "filters": "Filter",
+        "rating": "Bewertung",
         "remove-ingredient": "Zutat entfernen",
         "remove-step": "Schritt entfernen"
     },
@@ -8,28 +10,35 @@
         "add-ingredient": "Zutat hinzuf\u00fcgen",
         "add-photo": "Foto hinzuf\u00fcgen",
         "add-step": "Schritt hinzuf\u00fcgen",
+        "all": "Alle",
         "cancel": "Abbrechen",
+        "change-photo": "Foto \u00e4ndern",
+        "cooked-this": "Ich habe das gekocht",
         "create": "Rezept erstellen",
-        "create-short": "Hinzuf\u00fcgen",
         "create-tag": "Tag erstellen",
         "delete": "L\u00f6schen",
+        "delete-confirm": "Endg\u00fcltig l\u00f6schen?",
+        "easy": "Einfach",
         "edit": "Bearbeiten",
+        "favourite": "Favorit",
+        "favourites": "Favoriten",
+        "hard": "Schwer",
         "import-link": "Von Link importieren",
         "ingredients": "Zutaten",
-        "manage-tags": "Tags verwalten",
+        "max-1-h": "\u2264 1 Std.",
+        "max-30-min": "\u2264 30 Min.",
+        "medium": "Mittel",
         "new-tag": "Neuer Tag",
+        "plan": "Planen",
         "reset-all": "Alle zur\u00fccksetzen",
         "reset-filters": "Filter zur\u00fccksetzen",
         "save": "Speichern",
-        "tags": "Tags"
+        "shopping-list": "Einkaufsliste",
+        "start-cooking": "Kochen starten"
     },
     "description": {
         "no-matches": "Versuche eine andere Suche oder weniger Filter.",
         "no-recipes": "Du hast noch keine Rezepte gespeichert. Erstelle dein erstes Rezept, um loszulegen."
-    },
-    "dialog": {
-        "delete-description": "M\u00f6chtest du dieses Rezept wirklich l\u00f6schen? Diese Aktion kann nicht r\u00fcckg\u00e4ngig gemacht werden.",
-        "delete-title": "Rezept l\u00f6schen"
     },
     "error": {
         "description-required": "Eine Beschreibung f\u00fcr das Rezept ist erforderlich",
@@ -44,6 +53,7 @@
         "too-long": "Die Eingabe ist zu lang. Maximal 255 Zeichen erlaubt"
     },
     "heading": {
+        "all-recipes": "Alle Rezepte",
         "create": "Neues Rezept",
         "ingredients": "Zutaten",
         "ingredients-title": "Gib deine Zutaten ein",
@@ -56,10 +66,15 @@
         "update": "Rezept bearbeiten"
     },
     "label": {
+        "author": "Von {{name}}",
+        "cook": "Kochzeit",
         "cook-min": "Kochzeit (Min.)",
-        "easy": "Leicht",
-        "hard": "Schwer",
-        "medium": "Mittel",
+        "count-of-total": "{{count}} von {{total}}",
+        "difficulty": "Schwierigkeit",
+        "get-an-idea": "Lass dich von deinen Rezepten inspirieren",
+        "last-cooked": "Zuletzt gekocht",
+        "not-sure": "Keine Idee, was du kochen sollst?",
+        "prep": "Vorbereitung",
         "prep-min": "Vorbereitung (Min.)",
         "search-recipes": "Rezepte suchen",
         "servings": "Portionen",

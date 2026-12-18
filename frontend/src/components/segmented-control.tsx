@@ -25,6 +25,8 @@ export type SegmentedControlProps<T extends string> = {
     onChange: (value: T) => void;
     /** Set additional classes */
     className?: string;
+    /** Set additional classes on every choice */
+    optionClassName?: string;
 };
 
 /**
@@ -49,7 +51,7 @@ export function SegmentedControl<T extends string>(props: SegmentedControlProps<
             role={"radiogroup"}
             aria-labelledby={props.labelledBy}
             onKeyDown={(event) => pickRelative(event, current)}
-            className={cn("bg-muted inline-flex w-full rounded-lg p-1 sm:w-auto", props.className)}
+            className={cn("bg-muted inline-flex w-full gap-1 rounded-[14px] p-1 sm:w-auto", props.className)}
         >
             {props.options.map((option) => {
                 const checked = option.value === props.value;
@@ -62,10 +64,11 @@ export function SegmentedControl<T extends string>(props: SegmentedControlProps<
                         tabIndex={checked ? 0 : -1}
                         onClick={() => props.onChange(option.value)}
                         className={cn(
-                            "focus-visible:ring-ring/50 flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors outline-none focus-visible:ring-3 sm:flex-none [&_svg]:size-4",
+                            "focus-visible:ring-ring/50 flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors outline-none focus-visible:ring-3 sm:flex-none [&_svg]:size-4",
                             checked
-                                ? "bg-background text-foreground shadow-sm"
+                                ? "bg-card text-foreground shadow-sm"
                                 : "text-muted-foreground hover:text-foreground",
+                            props.optionClassName,
                         )}
                     >
                         {option.label}

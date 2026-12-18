@@ -55,12 +55,35 @@ describe("AccountPage", () => {
         expect(screen.queryByRole("button", { name: /save|update/i })).toBeNull();
     });
 
-    it("logs out, forgets every cached query and leaves the app", async () => {
+    it("links to the library pages", async () => {
+        renderApp(<AccountPage />, "/app/account", lightSystemTheme().theme);
+
+        expect((await screen.findByRole("link", { name: "Tags" })).getAttribute("href")).toBe("/app/tags");
+    });
+
+    it("shows single sign-on as connected", async () => {
+        renderApp(<AccountPage />, "/app/account", lightSystemTheme().theme);
+
+        expect(await screen.findByText("Single sign-on")).toBeTruthy();
+        expect(screen.getByText("Connected")).toBeTruthy();
+    });
+
+    it("greys out editing the profile, the password and the text size", async () => {
+        renderApp(<AccountPage />, "/app/account", lightSystemTheme().theme);
+
+        for (const name of ["Edit", /Password/, /Text size/]) {
+            expect((await screen.findByRole("button", { name })).getAttribute("aria-disabled")).toBe("true");
+        }
+        fireEvent.click(screen.getByRole("button", { name: /Password/ }));
+        expect(screen.queryByRole("textbox")).toBeNull();
+    });
+
+    it("signs out, forgets every cached query and leaves the app", async () => {
         const fetch = vi.fn(async () => new Response("", { status: 200 }));
         vi.stubGlobal("fetch", fetch);
         const { router, queryClient } = renderApp(<AccountPage />, "/app/account", lightSystemTheme().theme);
 
-        fireEvent.click(await screen.findByRole("button", { name: "Log out" }));
+        fireEvent.click(await screen.findByRole("button", { name: "Sign out" }));
 
         await waitFor(() => expect(router.state.location.pathname).toBe("/"));
         expect(fetch).toHaveBeenCalledWith("/api/frontend/v1/oidc/logout", expect.objectContaining({ method: "POST" }));

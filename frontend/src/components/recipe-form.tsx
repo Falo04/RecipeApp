@@ -242,7 +242,7 @@ export function RecipeForm(props: RecipeFormProps) {
 
                     <GreyedOut className={"flex w-full"}>
                         <div className={"bg-muted grid w-full grid-cols-3 gap-1 rounded-[14px] p-1"}>
-                            {[t("label.easy"), t("label.medium"), t("label.hard")].map((difficulty, index) => (
+                            {[t("button.easy"), t("button.medium"), t("button.hard")].map((difficulty, index) => (
                                 <span
                                     key={difficulty}
                                     className={cn(
