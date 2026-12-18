@@ -39,6 +39,7 @@ describe("AppShell navigation", () => {
             "What to cook",
             "Meal plan",
             "Shopping list",
+            "Ingredients",
             "Tags",
         ]);
     });
