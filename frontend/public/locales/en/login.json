@@ -1,8 +1,14 @@
 {
     "button": {
-        "sign-in-with-sso": "Sign in"
+        "sign-in": "Sign in",
+        "sign-in-with-sso": "Continue with single sign-on"
     },
-    "login": {
-        "title": "Recipe App"
+    "heading": {
+        "title": "Sign in to Taverna"
+    },
+    "label": {
+        "or": "or",
+        "password": "Password",
+        "username": "Username"
     }
 }

@@ -1,20 +1,25 @@
 {
-    "description": {
-        "profile": "Name und E-Mail kommen von deinem Anmeldedienst."
+    "button": {
+        "edit": "Bearbeiten",
+        "sign-out": "Abmelden"
     },
     "heading": {
         "appearance": "Darstellung",
         "language": "Sprache",
-        "profile": "Profil",
+        "preferences": "Einstellungen",
+        "sign-in": "Anmeldung",
         "title": "Konto"
     },
     "label": {
+        "connected": "Verbunden",
         "dark": "Dunkel",
         "deutsch": "Deutsch",
-        "email": "E-Mail",
         "english": "English",
         "light": "Hell",
-        "name": "Name",
-        "system": "System"
+        "password": "Passwort",
+        "single-sign-on": "Single Sign-on",
+        "system": "System",
+        "text-size": "Schriftgröße",
+        "text-size-default": "Standard"
     }
 }

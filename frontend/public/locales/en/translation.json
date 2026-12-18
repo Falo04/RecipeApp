@@ -10,7 +10,6 @@
     },
     "button": {
         "close": "Close",
-        "logout": "Log out",
         "new-recipe": "New recipe",
         "show-recipes_one": "Show {{count}} recipe",
         "show-recipes_other": "Show {{count}} recipes"
