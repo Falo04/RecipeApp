@@ -2,6 +2,7 @@ import type { LinkProps } from "@tanstack/react-router";
 import {
     BookOpenIcon,
     CalendarDaysIcon,
+    CarrotIcon,
     LightbulbIcon,
     type LucideIcon,
     ShoppingCartIcon,
@@ -32,6 +33,7 @@ export const APP_NAV: ReadonlyArray<NavEntry> = [
     { id: "what-to-cook", label: "label.what-to-cook", Icon: LightbulbIcon, group: "main" },
     { id: "meal-plan", label: "label.meal-plan", Icon: CalendarDaysIcon, group: "main" },
     { id: "shopping-list", label: "label.shopping-list", Icon: ShoppingCartIcon, group: "main" },
+    { id: "ingredients", label: "label.ingredients", Icon: CarrotIcon, group: "library", to: "/app/ingredients" },
     { id: "tags", label: "menu.tags", Icon: TagIcon, group: "library", to: "/app/tags" },
 ];
 

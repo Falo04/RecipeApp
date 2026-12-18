@@ -1,0 +1,15 @@
+{
+    "description": {
+        "no-ingredients": "Zutaten erscheinen hier, sobald ein Rezept sie verwendet."
+    },
+    "heading": {
+        "no-ingredients": "Noch keine Zutaten"
+    },
+    "label": {
+        "recipe-count_one": "{{count}} Rezept",
+        "recipe-count_other": "{{count}} Rezepte",
+        "search": "Zutat suchen",
+        "total_one": "{{count}} insgesamt",
+        "total_other": "{{count}} insgesamt"
+    }
+}
