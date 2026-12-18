@@ -1,153 +1,270 @@
 import React from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import type { FullRecipe } from "@/api/generated/endpoints.ts";
-import { Badge } from "@/components/ui/badge.tsx";
-import { Subheading } from "@/components/ui/heading.tsx";
+import { toast } from "sonner";
+import {
+    ArrowLeftIcon,
+    CalendarPlusIcon,
+    CameraIcon,
+    CheckCheckIcon,
+    ChefHatIcon,
+    HeartIcon,
+    PencilIcon,
+    ShoppingCartIcon,
+    StarIcon,
+    Trash2Icon,
+} from "lucide-react";
+import { type FullRecipe, useDeleteRecipe } from "@/api/generated/endpoints.ts";
+import { GreyedOut } from "@/components/greyed-out.tsx";
+import { PlateCover } from "@/components/plate-cover.tsx";
+import { usePageHeader } from "@/components/shell/use-page-header.ts";
+import { Button } from "@/components/ui/button.tsx";
 import { Text } from "@/components/ui/text.tsx";
-import { tagVariant } from "@/utils/tag-variant.ts";
-import { cn } from "@/utils/utils.ts";
+import { TAG_DOT } from "@/utils/tag-dot.ts";
 
 /**
- * The properties for {@link RecipeDetailContent}
+ * The properties for {@link RecipeDetail}
  */
-export type RecipeDetailContentProps = {
+export type RecipeDetailProps = {
     /** The recipe to show */
     recipe: FullRecipe;
 };
 
-/** The parts of a recipe the mobile switch chooses between */
-type Section = "ingredients" | "steps";
-
 /**
- * Everything of a recipe below its header, laid out for the kitchen: its tags and description, then its recipe ingredients and
- * steps. Mobile shows one of the two at a time behind an Ingredients | Steps switch; desktop shows them side by
- * side with the recipe ingredients staying in view while the steps scroll.
+ * The recipe page for the kitchen: cover with Back and Edit, tags, name, description and author, then the recipe
+ * ingredients next to the steps and Delete with an inline confirmation. Features that come later are greyed out.
  */
-export function RecipeDetailContent(props: RecipeDetailContentProps) {
+export function RecipeDetail(props: RecipeDetailProps) {
     const { recipe } = props;
     const [t] = useTranslation("recipe");
-    const [section, setSection] = React.useState<Section>("ingredients");
-    const id = React.useId();
+    const [tg] = useTranslation();
+    const navigate = useNavigate();
+    const deleteRecipe = useDeleteRecipe();
+    const [confirmDelete, setConfirmDelete] = React.useState(false);
 
-    const tab = (value: Section, label: string) => (
-        <button
-            type={"button"}
-            role={"tab"}
-            id={`${id}-${value}-tab`}
-            aria-selected={section === value}
-            aria-controls={`${id}-${value}`}
-            onClick={() => setSection(value)}
-            className={cn(
-                "flex-1 rounded-md px-3 py-2 text-base font-medium transition-colors",
-                section === value
-                    ? "bg-background text-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground",
-            )}
-        >
-            {label}
-        </button>
-    );
+    usePageHeader([{ label: tg("menu.recipes"), link: { to: "/app/recipes", search: {} } }, { label: recipe.name }]);
+
+    const overlay =
+        "bg-background/80 text-foreground grid size-10 place-items-center rounded-full border backdrop-blur-md transition-transform active:scale-[0.97]";
+    const secondaryAction =
+        "bg-card hover:bg-muted flex h-12 items-center justify-center gap-2 rounded-lg border text-[13px] font-medium";
+    const sectionCard = "bg-card rounded-2xl border shadow-xs";
+    const steps = [...recipe.steps].sort((a, b) => a.index - b.index);
 
     return (
-        <div className={"flex flex-col gap-6"}>
-            {recipe.tags.length > 0 && (
-                <div className={"flex flex-wrap gap-2"}>
-                    {recipe.tags.map((tag) => (
-                        <Link key={tag.uuid} to={"/app/recipes"} search={{ tags: [tag.uuid] }}>
-                            <Badge variant={tagVariant(tag.color)}>{tag.name}</Badge>
-                        </Link>
-                    ))}
+        <div className={"mx-auto w-full max-w-5xl"}>
+            <div className={"relative"}>
+                <PlateCover className={"h-56 rounded-2xl sm:h-72"} />
+                <Link
+                    to={"/app/recipes"}
+                    search={{}}
+                    aria-label={tg("accessibility.back")}
+                    className={`${overlay} absolute top-3 left-3`}
+                >
+                    <ArrowLeftIcon className={"size-[18px]"} />
+                </Link>
+                <div className={"absolute top-3 right-3 flex gap-2"}>
+                    <GreyedOut>
+                        <button type={"button"} aria-label={t("button.favourite")} className={overlay}>
+                            <HeartIcon className={"size-[18px]"} />
+                        </button>
+                    </GreyedOut>
+                    <Link
+                        to={"/app/recipes/$recipeId/update"}
+                        params={{ recipeId: recipe.uuid }}
+                        aria-label={t("button.edit")}
+                        className={overlay}
+                    >
+                        <PencilIcon className={"size-[18px]"} />
+                    </Link>
                 </div>
-            )}
-            {recipe.description && <Text>{recipe.description}</Text>}
-
-            <div role={"tablist"} className={"bg-muted flex gap-1 rounded-lg p-1 md:hidden"}>
-                {tab("ingredients", t("heading.ingredients"))}
-                {tab("steps", t("heading.steps"))}
-            </div>
-
-            <div className={"md:grid md:grid-cols-[minmax(16rem,1fr)_2fr] md:items-start md:gap-10"}>
-                <section
-                    role={"tabpanel"}
-                    id={`${id}-ingredients`}
-                    aria-labelledby={`${id}-ingredients-tab`}
-                    className={cn(
-                        "flex flex-col gap-3 md:sticky md:top-6",
-                        section !== "ingredients" && "max-md:hidden",
-                    )}
-                >
-                    <Subheading level={2} className={"max-md:hidden"}>
-                        {t("heading.ingredients")}
-                    </Subheading>
-                    <RecipeIngredients recipe={recipe} />
-                </section>
-
-                <section
-                    role={"tabpanel"}
-                    id={`${id}-steps`}
-                    aria-labelledby={`${id}-steps-tab`}
-                    className={cn("flex flex-col gap-3", section !== "steps" && "max-md:hidden")}
-                >
-                    <Subheading level={2} className={"max-md:hidden"}>
-                        {t("heading.steps")}
-                    </Subheading>
-                    <Steps recipe={recipe} />
-                </section>
-            </div>
-        </div>
-    );
-}
-
-/**
- * The recipe ingredients as aligned columns: amount and unit, then the name
- */
-function RecipeIngredients(props: { recipe: FullRecipe }) {
-    const [tg] = useTranslation();
-
-    if (props.recipe.ingredients.length === 0) return <Text>{tg("label.none")}</Text>;
-
-    return (
-        <ul className={"grid grid-cols-[auto_1fr] text-lg leading-relaxed md:text-base"}>
-            {props.recipe.ingredients.map((ingredient) => (
-                <li
-                    key={ingredient.uuid ?? ingredient.name}
-                    className={"col-span-2 grid grid-cols-subgrid gap-x-4 border-b py-2.5 last:border-b-0"}
-                >
-                    <span className={"text-muted-foreground text-right tabular-nums"}>
-                        {ingredient.amount} {ingredient.unit}
-                    </span>
-                    <span className={"text-foreground"}>{ingredient.name}</span>
-                </li>
-            ))}
-        </ul>
-    );
-}
-
-/**
- * The steps in order, each with its number
- */
-function Steps(props: { recipe: FullRecipe }) {
-    const [tg] = useTranslation();
-
-    if (props.recipe.steps.length === 0) return <Text>{tg("label.none")}</Text>;
-
-    const steps = [...props.recipe.steps].sort((a, b) => a.index - b.index);
-
-    return (
-        <ol className={"flex flex-col gap-6"}>
-            {steps.map((step, idx) => (
-                <li key={step.uuid ?? idx} className={"flex items-start gap-4"}>
-                    <span
+                <GreyedOut className={"absolute right-3 bottom-3"}>
+                    <button
+                        type={"button"}
                         className={
-                            "bg-primary text-primary-foreground flex size-8 shrink-0 items-center justify-center rounded-full font-serif text-base font-semibold"
+                            "bg-background/80 flex h-8 items-center gap-2 rounded-lg border px-3 text-[12px] font-medium backdrop-blur-md"
                         }
                     >
-                        {idx + 1}
-                    </span>
-                    <p className={"text-foreground flex-1 pt-0.5 text-lg leading-relaxed md:text-base"}>{step.step}</p>
-                </li>
-            ))}
-        </ol>
+                        <CameraIcon className={"size-4"} />
+                        {t("button.change-photo")}
+                    </button>
+                </GreyedOut>
+            </div>
+
+            <div className={"mt-4"}>
+                {recipe.tags.length > 0 && (
+                    <div className={"flex flex-wrap gap-x-4 gap-y-1 text-[13px]"}>
+                        {recipe.tags.map((tag) => (
+                            <Link
+                                key={tag.uuid}
+                                to={"/app/recipes"}
+                                search={{ tags: [tag.uuid] }}
+                                className={"text-muted-foreground hover:text-foreground flex items-center gap-2"}
+                            >
+                                <span className={`size-2 rounded-full ${TAG_DOT[tag.color]}`} />
+                                {tag.name}
+                            </Link>
+                        ))}
+                    </div>
+                )}
+                <h1 className={"mt-2 font-serif text-[32px] leading-[1.15] font-medium"}>{recipe.name}</h1>
+                {recipe.description && <Text className={"mt-2 max-w-xl text-[15px]"}>{recipe.description}</Text>}
+                <Text className={"mt-1 text-[13px]"}>{t("label.author", { name: recipe.user.name })}</Text>
+                <GreyedOut className={"mt-2"}>
+                    <div
+                        aria-label={t("accessibility.rating")}
+                        className={"flex flex-wrap items-center gap-x-3 gap-y-1"}
+                    >
+                        <span className={"flex gap-1"}>
+                            {[1, 2, 3, 4, 5].map((star) => (
+                                <StarIcon key={star} className={"text-muted-foreground/40 size-[18px]"} />
+                            ))}
+                        </span>
+                        <span className={"text-muted-foreground text-[13px]"}>{`${t("label.last-cooked")} –`}</span>
+                    </div>
+                </GreyedOut>
+
+                <GreyedOut className={"mt-6 flex w-full"}>
+                    <div
+                        className={
+                            "bg-border grid w-full grid-cols-2 gap-px overflow-hidden rounded-2xl border shadow-xs sm:grid-cols-4"
+                        }
+                    >
+                        {[t("label.prep"), t("label.cook"), t("label.servings"), t("label.difficulty")].map((label) => (
+                            <div key={label} className={"bg-card px-4 py-3"}>
+                                <div className={"text-muted-foreground text-[12px]"}>{label}</div>
+                                <div className={"mt-1 text-[17px] font-medium tabular-nums"}>–</div>
+                            </div>
+                        ))}
+                    </div>
+                </GreyedOut>
+
+                <div className={"mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4"}>
+                    <GreyedOut className={"col-span-2 flex sm:col-span-1"}>
+                        <button
+                            type={"button"}
+                            className={
+                                "bg-primary text-primary-foreground flex h-12 w-full items-center justify-center gap-2 rounded-lg font-medium"
+                            }
+                        >
+                            <ChefHatIcon className={"size-[18px]"} />
+                            {t("button.start-cooking")}
+                        </button>
+                    </GreyedOut>
+                    <GreyedOut className={"flex"}>
+                        <button type={"button"} className={`${secondaryAction} w-full`}>
+                            <CalendarPlusIcon className={"size-4"} />
+                            {t("button.plan")}
+                        </button>
+                    </GreyedOut>
+                    <GreyedOut className={"flex"}>
+                        <button type={"button"} className={`${secondaryAction} w-full`}>
+                            <ShoppingCartIcon className={"size-4"} />
+                            {t("button.shopping-list")}
+                        </button>
+                    </GreyedOut>
+                    <GreyedOut className={"col-span-2 flex sm:col-span-1"}>
+                        <button type={"button"} className={`${secondaryAction} w-full`}>
+                            <CheckCheckIcon className={"size-4"} />
+                            {t("button.cooked-this")}
+                        </button>
+                    </GreyedOut>
+                </div>
+            </div>
+
+            <div className={"mt-6 grid gap-6 lg:grid-cols-[340px_1fr] lg:items-start"}>
+                <section
+                    aria-labelledby={`${recipe.uuid}-ingredients`}
+                    className={`${sectionCard} p-5 lg:sticky lg:top-20`}
+                >
+                    <div className={"mb-2 flex items-baseline justify-between"}>
+                        <h2 id={`${recipe.uuid}-ingredients`} className={"text-[16px] font-medium"}>
+                            {t("heading.ingredients")}
+                        </h2>
+                        <span className={"text-muted-foreground text-[12px] tabular-nums"}>
+                            {recipe.ingredients.length}
+                        </span>
+                    </div>
+                    {recipe.ingredients.length === 0 ? (
+                        <Text>{tg("label.none")}</Text>
+                    ) : (
+                        <ul className={"divide-y"}>
+                            {recipe.ingredients.map((ingredient) => (
+                                <li
+                                    key={ingredient.uuid ?? ingredient.name}
+                                    className={"flex min-h-11 items-center gap-3"}
+                                >
+                                    <span className={"flex-1"}>{ingredient.name}</span>
+                                    <span className={"text-[14px] tabular-nums"}>
+                                        {ingredient.amount}
+                                        <span className={"text-muted-foreground ml-1 inline-block w-12 text-[13px]"}>
+                                            {` ${ingredient.unit}`}
+                                        </span>
+                                    </span>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </section>
+
+                <section aria-labelledby={`${recipe.uuid}-steps`}>
+                    <h2 id={`${recipe.uuid}-steps`} className={"mb-3 text-[16px] font-medium"}>
+                        {t("heading.steps")}
+                    </h2>
+                    {steps.length === 0 ? (
+                        <Text>{tg("label.none")}</Text>
+                    ) : (
+                        <ol className={"space-y-2"}>
+                            {steps.map((step, idx) => (
+                                <li key={step.uuid ?? idx} className={`${sectionCard} flex gap-4 p-5`}>
+                                    <span
+                                        className={
+                                            "text-primary w-5 shrink-0 font-serif text-[20px] leading-[24px] font-medium tabular-nums"
+                                        }
+                                    >
+                                        {idx + 1}
+                                    </span>
+                                    <span className={"text-[15px] leading-[24px]"}>{step.step}</span>
+                                </li>
+                            ))}
+                        </ol>
+                    )}
+                </section>
+            </div>
+
+            <div className={"mt-8 flex justify-center gap-2"}>
+                {confirmDelete ? (
+                    <>
+                        <Button
+                            variant={"destructive"}
+                            size={"lg"}
+                            disabled={deleteRecipe.isPending}
+                            onClick={() =>
+                                deleteRecipe.mutate(
+                                    { recipeUuid: recipe.uuid },
+                                    {
+                                        onSuccess: async () => {
+                                            toast.success(t("toast.deleted-success"));
+                                            await navigate({ to: "/app/recipes" });
+                                        },
+                                    },
+                                )
+                            }
+                        >
+                            <Trash2Icon />
+                            {t("button.delete-confirm")}
+                        </Button>
+                        <Button variant={"outline"} size={"lg"} onClick={() => setConfirmDelete(false)}>
+                            {t("button.cancel")}
+                        </Button>
+                    </>
+                ) : (
+                    <Button variant={"ghost"} size={"lg"} onClick={() => setConfirmDelete(true)}>
+                        <Trash2Icon />
+                        {t("button.delete")}
+                    </Button>
+                )}
+            </div>
+        </div>
     );
 }

@@ -1,23 +1,32 @@
 {
     "accessibility": {
         "filters": "Filters",
-        "form-steps": "Steps of the recipe form"
+        "form-steps": "Steps of the recipe form",
+        "rating": "Rating"
     },
     "button": {
         "add-ingredient": "Add Ingredient",
         "add-step": "Add Step",
         "add-tags": "Add Tags",
         "back": "Back",
+        "cancel": "Cancel",
+        "change-photo": "Change photo",
+        "cooked-this": "I cooked this",
         "create": "Create Recipe",
         "create-short": "Add",
         "create-tag": "Create tag \"{{name}}\"",
         "delete": "Delete",
+        "delete-confirm": "Delete for good?",
         "edit": "Edit",
+        "favourite": "Favourite",
         "ingredients": "Ingredients",
         "manage-tags": "Manage tags",
         "next": "Next",
+        "plan": "Plan",
         "reset-all": "Reset all",
         "reset-filters": "Reset filters",
+        "shopping-list": "Shopping list",
+        "start-cooking": "Start cooking",
         "tags": "Tags",
         "update": "Update Recipe"
     },
@@ -27,10 +36,6 @@
         "form-steps": "Add instructions for the recipe",
         "no-matches": "Try a different search or fewer filters.",
         "no-recipes": "You haven't stored any recipes. Create your first one to get started."
-    },
-    "dialog": {
-        "delete-description": "Are you sure you want to delete this recipe? This action cannot be undone.",
-        "delete-title": "Delete Recipe"
     },
     "error": {
         "description-required": "A description is required for the recipe",
@@ -62,8 +67,14 @@
         "update-description": ""
     },
     "label": {
+        "author": "By {{name}}",
         "choose-tag-color": "Choose a colour for the new tag \"{{name}}\"",
-        "search-recipes": "Search recipes"
+        "cook": "Cook",
+        "difficulty": "Difficulty",
+        "last-cooked": "Last cooked",
+        "prep": "Prep",
+        "search-recipes": "Search recipes",
+        "servings": "Servings"
     },
     "placeholder": {
         "amount": "Amount",

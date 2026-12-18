@@ -1,11 +1,14 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, fireEvent, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { FullRecipe } from "@/api/generated/endpoints.ts";
 import { renderApp, TEST_ACCOUNT } from "@/test/render-app.tsx";
-import { RecipeDetailContent } from "./recipe-detail.tsx";
+import { RecipeDetail } from "./recipe-detail.tsx";
 
-afterEach(cleanup);
+afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+});
 
 const PASTA: FullRecipe = {
     uuid: "11111111-1111-1111-1111-111111111111",
@@ -23,17 +26,23 @@ const PASTA: FullRecipe = {
     ],
 };
 
-describe("RecipeDetailContent", () => {
-    it("shows the tags first, then the description", async () => {
-        renderApp(<RecipeDetailContent recipe={PASTA} />);
+const PASTA_PATH = `/app/recipes/${PASTA.uuid}`;
+
+describe("RecipeDetail", () => {
+    it("shows the tags, then the name and description, then the author", async () => {
+        renderApp(<RecipeDetail recipe={PASTA} />);
 
         const tag = await screen.findByRole("link", { name: "Quick" });
+        const name = screen.getByRole("heading", { level: 1, name: "Pasta al pomodoro" });
         const description = screen.getByText("Quick tomato pasta");
-        expect(tag.compareDocumentPosition(description) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        const author = screen.getByText("By Ada Lovelace");
+        expect(tag.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(name.compareDocumentPosition(description) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(description.compareDocumentPosition(author) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 
     it("links each tag to the recipe list filtered by it", async () => {
-        renderApp(<RecipeDetailContent recipe={PASTA} />);
+        renderApp(<RecipeDetail recipe={PASTA} />);
 
         const tag = await screen.findByRole("link", { name: "Quick" });
         expect(tag.getAttribute("href")).toBe(
@@ -41,54 +50,90 @@ describe("RecipeDetailContent", () => {
         );
     });
 
-    it("shows the recipe ingredients first on mobile, with the steps hidden", async () => {
-        renderApp(<RecipeDetailContent recipe={PASTA} />);
+    it("leads back to the recipe list and on to the edit page", async () => {
+        renderApp(<RecipeDetail recipe={PASTA} />);
 
-        const ingredients = await screen.findByRole("tab", { name: "Ingredients" });
-        expect(ingredients.getAttribute("aria-selected")).toBe("true");
-        expect(hiddenOnMobile(screen.getByText("Spaghetti"))).toBe(false);
-        expect(hiddenOnMobile(screen.getByText("Boil the pasta"))).toBe(true);
+        expect((await screen.findByRole("link", { name: "Back" })).getAttribute("href")).toBe("/app/recipes");
+        expect(screen.getByRole("link", { name: "Edit" }).getAttribute("href")).toBe(`${PASTA_PATH}/update`);
     });
 
-    it("switches to the steps on mobile, hiding the recipe ingredients", async () => {
-        renderApp(<RecipeDetailContent recipe={PASTA} />);
+    it("shows each recipe ingredient as name, amount and unit", async () => {
+        renderApp(<RecipeDetail recipe={PASTA} />);
 
-        fireEvent.click(await screen.findByRole("tab", { name: "Steps" }));
-
-        expect(screen.getByRole("tab", { name: "Steps" }).getAttribute("aria-selected")).toBe("true");
-        expect(hiddenOnMobile(screen.getByText("Boil the pasta"))).toBe(false);
-        expect(hiddenOnMobile(screen.getByText("Spaghetti"))).toBe(true);
-    });
-
-    it("shows each recipe ingredient as amount, unit and name", async () => {
-        renderApp(<RecipeDetailContent recipe={PASTA} />);
-
-        const rows = within(await screen.findByRole("tabpanel", { name: "Ingredients", hidden: true }))
+        const rows = within(await screen.findByRole("region", { name: "Ingredients" }))
             .getAllByRole("listitem")
-            .map((row) => Array.from(row.children).map((cell) => cell.textContent));
-        expect(rows).toEqual([
-            ["200 Gram", "Spaghetti"],
-            ["3 Piece", "Tomato"],
-        ]);
+            .map((row) => row.textContent);
+        expect(rows).toEqual(["Spaghetti200 Gram", "Tomato3 Piece"]);
     });
 
     it("numbers the steps in their order", async () => {
-        renderApp(<RecipeDetailContent recipe={PASTA} />);
+        renderApp(<RecipeDetail recipe={PASTA} />);
 
-        const steps = within(await screen.findByRole("tabpanel", { name: "Steps", hidden: true }))
+        const steps = within(await screen.findByRole("region", { name: "Steps" }))
             .getAllByRole("listitem")
             .map((step) => step.textContent);
         expect(steps).toEqual(["1Boil the pasta", "2Add the sauce"]);
     });
 
     it("says so when a recipe has no recipe ingredients or steps", async () => {
-        renderApp(<RecipeDetailContent recipe={{ ...PASTA, ingredients: [], steps: [] }} />);
+        renderApp(<RecipeDetail recipe={{ ...PASTA, ingredients: [], steps: [] }} />);
 
         expect((await screen.findAllByText("None")).length).toBe(2);
     });
-});
 
-/** Whether `element` sits in a part of the page that is hidden below the `md` breakpoint */
-function hiddenOnMobile(element: HTMLElement) {
-    return element.closest(".max-md\\:hidden") !== null;
-}
+    it("greys out what comes later", async () => {
+        renderApp(<RecipeDetail recipe={PASTA} />);
+
+        for (const name of ["Favourite", "Change photo", "Start cooking", "Plan", "Shopping list", "I cooked this"]) {
+            expect((await screen.findByRole("button", { name })).getAttribute("aria-disabled")).toBe("true");
+        }
+        for (const label of ["Prep", "Cook", "Servings", "Difficulty"]) {
+            const stat = screen.getByText(label).parentElement!;
+            expect(stat.textContent).toBe(`${label}–`);
+            expect(stat.closest("[aria-disabled=true]")).not.toBeNull();
+        }
+        expect(screen.getByText("Last cooked –").closest("[aria-disabled=true]")).not.toBeNull();
+    });
+
+    it("asks for an inline confirmation before deleting, and Cancel brings the button back", async () => {
+        const fetch = vi.fn(async () => new Response("", { status: 200 }));
+        vi.stubGlobal("fetch", fetch);
+        renderApp(<RecipeDetail recipe={PASTA} />, PASTA_PATH);
+
+        fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
+        expect(screen.queryByRole("button", { name: "Delete" })).toBeNull();
+        expect(screen.queryByRole("dialog")).toBeNull();
+
+        fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+        expect(screen.queryByRole("button", { name: "Delete for good?" })).toBeNull();
+        expect(screen.getByRole("button", { name: "Delete" })).toBeTruthy();
+        expect(fetch).not.toHaveBeenCalled();
+    });
+
+    it("deletes the recipe once confirmed and opens the recipe list", async () => {
+        const fetch = vi.fn(async () => new Response("", { status: 200 }));
+        vi.stubGlobal("fetch", fetch);
+        const { router } = renderApp(<RecipeDetail recipe={PASTA} />, PASTA_PATH);
+
+        fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
+        fireEvent.click(screen.getByRole("button", { name: "Delete for good?" }));
+
+        await waitFor(() => expect(router.state.location.pathname).toBe("/app/recipes"));
+        expect(fetch).toHaveBeenCalledWith(
+            expect.stringContaining(PASTA.uuid),
+            expect.objectContaining({ method: "DELETE" }),
+        );
+    });
+
+    it("stays on the recipe when deleting fails", async () => {
+        const fetch = vi.fn(async () => new Response("", { status: 500 }));
+        vi.stubGlobal("fetch", fetch);
+        const { router } = renderApp(<RecipeDetail recipe={PASTA} />, PASTA_PATH);
+
+        fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
+        fireEvent.click(screen.getByRole("button", { name: "Delete for good?" }));
+
+        await waitFor(() => expect(fetch).toHaveBeenCalled());
+        expect(router.state.location.pathname).toBe(PASTA_PATH);
+    });
+});

@@ -1,23 +1,32 @@
 {
     "accessibility": {
         "filters": "Filter",
-        "form-steps": "Schritte des Rezeptformulars"
+        "form-steps": "Schritte des Rezeptformulars",
+        "rating": "Bewertung"
     },
     "button": {
         "add-ingredient": "Zutat hinzuf\u00fcgen",
         "add-step": "Schritt hinzuf\u00fcgen",
         "add-tags": "Tags hinzuf\u00fcgen",
         "back": "Zur\u00fcck",
+        "cancel": "Abbrechen",
+        "change-photo": "Foto \u00e4ndern",
+        "cooked-this": "Ich habe das gekocht",
         "create": "Rezept erstellen",
         "create-short": "Hinzuf\u00fcgen",
         "create-tag": "Tag \u201e{{name}}\u201c erstellen",
         "delete": "L\u00f6schen",
+        "delete-confirm": "Endg\u00fcltig l\u00f6schen?",
         "edit": "Bearbeiten",
+        "favourite": "Favorit",
         "ingredients": "Zutaten",
         "manage-tags": "Tags verwalten",
         "next": "Weiter",
+        "plan": "Planen",
         "reset-all": "Alle zur\u00fccksetzen",
         "reset-filters": "Filter zur\u00fccksetzen",
+        "shopping-list": "Einkaufsliste",
+        "start-cooking": "Kochen starten",
         "tags": "Tags",
         "update": "Rezept aktualisieren"
     },
@@ -27,10 +36,6 @@
         "form-steps": "Anleitungsschritte f\u00fcr das Rezept hinzuf\u00fcgen",
         "no-matches": "Versuche eine andere Suche oder weniger Filter.",
         "no-recipes": "Du hast noch keine Rezepte gespeichert. Erstelle dein erstes Rezept, um loszulegen."
-    },
-    "dialog": {
-        "delete-description": "M\u00f6chtest du dieses Rezept wirklich l\u00f6schen? Diese Aktion kann nicht r\u00fcckg\u00e4ngig gemacht werden.",
-        "delete-title": "Rezept l\u00f6schen"
     },
     "error": {
         "description-required": "Eine Beschreibung f\u00fcr das Rezept ist erforderlich",
@@ -62,8 +67,14 @@
         "update-description": ""
     },
     "label": {
+        "author": "Von {{name}}",
         "choose-tag-color": "W\u00e4hle eine Farbe f\u00fcr den neuen Tag \u201e{{name}}\u201c",
-        "search-recipes": "Rezepte suchen"
+        "cook": "Kochzeit",
+        "difficulty": "Schwierigkeit",
+        "last-cooked": "Zuletzt gekocht",
+        "prep": "Vorbereitung",
+        "search-recipes": "Rezepte suchen",
+        "servings": "Portionen"
     },
     "placeholder": {
         "amount": "Menge",
