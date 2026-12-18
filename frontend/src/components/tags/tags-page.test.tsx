@@ -37,6 +37,23 @@ function renderTagsPage(tags: Array<SimpleTag>, recipes: Array<SimpleRecipeWithT
     return app;
 }
 
+/**
+ * Answer the API: listing tags returns `tags`, listing recipes returns none, every write returns `body`
+ *
+ * @param tags the tags that exist
+ * @param body what a write answers
+ * @returns the stubbed fetch
+ */
+function stubTagsApi(tags: Array<SimpleTag>, body: unknown) {
+    const fetch = vi.fn(async (url: string, init?: RequestInit) =>
+        init?.method !== undefined && init.method !== "GET"
+            ? Response.json(body)
+            : Response.json({ list: url.endsWith("/tags/all") ? tags : [] }),
+    );
+    vi.stubGlobal("fetch", fetch);
+    return fetch;
+}
+
 /** The link of the tag row named `name` */
 async function tagLink(name: string) {
     return screen.findByRole("link", { name: new RegExp(`^${name}`) });
@@ -80,14 +97,75 @@ describe("TagsPage", () => {
         expect(await screen.findByText("No tags yet")).toBeTruthy();
     });
 
-    it("edits a tag from its actions without opening the recipe list", async () => {
+    it("creates a tag inline, without a dialog", async () => {
+        const fetch = stubTagsApi([VEGGIE], { uuid: "tag-new" });
+        renderTagsPage([VEGGIE], []);
+
+        fireEvent.click(await screen.findByRole("button", { name: "New tag" }));
+        fireEvent.change(screen.getByRole("textbox", { name: "Name" }), { target: { value: "Spicy" } });
+        fireEvent.click(screen.getByRole("radio", { name: "Red" }));
+        fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+        await waitFor(() =>
+            expect(fetch).toHaveBeenCalledWith(
+                "/api/frontend/v1/tags",
+                expect.objectContaining({ method: "POST", body: JSON.stringify({ name: "Spicy", color: "Red" }) }),
+            ),
+        );
+        await waitFor(() => expect(screen.queryByRole("textbox", { name: "Name" })).toBeNull());
+        expect(screen.queryByRole("dialog")).toBeNull();
+    });
+
+    it("tells when a tag with the name already exists", async () => {
+        stubTagsApi([VEGGIE], { result: "Err", error: { name_already_exists: true } });
+        renderTagsPage([VEGGIE], []);
+
+        fireEvent.click(await screen.findByRole("button", { name: "New tag" }));
+        fireEvent.change(screen.getByRole("textbox", { name: "Name" }), { target: { value: "Vegetarian" } });
+        fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+        expect(await screen.findByText("A tag with this name already exists")).toBeTruthy();
+        expect(screen.getByRole("textbox", { name: "Name" })).toBeTruthy();
+    });
+
+    it("edits a tag inline without opening the recipe list", async () => {
+        const fetch = stubTagsApi([VEGGIE], {});
         const { router } = renderTagsPage([VEGGIE], []);
 
-        fireEvent.click(await screen.findByRole("button", { name: "Actions for Vegetarian" }));
-        fireEvent.click(await screen.findByRole("menuitem", { name: "Edit Tag" }));
+        fireEvent.click(await screen.findByRole("button", { name: "Edit Vegetarian" }));
+        const name = screen.getByRole("textbox", { name: "Name" }) as HTMLInputElement;
+        expect(name.value).toBe("Vegetarian");
+        expect((screen.getByRole("radio", { name: "Green" }) as HTMLInputElement).checked).toBe(true);
+        fireEvent.change(name, { target: { value: "Veggie" } });
+        fireEvent.click(screen.getByRole("radio", { name: "Lime" }));
+        fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
-        const dialog = await screen.findByRole("dialog");
-        expect((within(dialog).getByLabelText("Name") as HTMLInputElement).value).toBe("Vegetarian");
+        await waitFor(() =>
+            expect(fetch).toHaveBeenCalledWith(
+                `/api/frontend/v1/tags/${VEGGIE.uuid}`,
+                expect.objectContaining({ method: "PUT", body: JSON.stringify({ name: "Veggie", color: "Lime" }) }),
+            ),
+        );
         expect(router.state.location.pathname).toBe("/app/tags");
+    });
+
+    it("deletes a tag only after the inline confirm", async () => {
+        const fetch = stubTagsApi([VEGGIE], {});
+        renderTagsPage([VEGGIE], []);
+
+        fireEvent.click(await screen.findByRole("button", { name: "Edit Vegetarian" }));
+        fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+        fireEvent.click(screen.getByRole("button", { name: "Keep" }));
+        fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+        fireEvent.click(screen.getByRole("button", { name: "Delete for good?" }));
+
+        await waitFor(() =>
+            expect(fetch).toHaveBeenCalledWith(
+                `/api/frontend/v1/tags/${VEGGIE.uuid}`,
+                expect.objectContaining({ method: "DELETE" }),
+            ),
+        );
+        expect(fetch.mock.calls.filter(([, init]) => init?.method === "DELETE")).toHaveLength(1);
+        expect(screen.queryByRole("dialog")).toBeNull();
     });
 });
