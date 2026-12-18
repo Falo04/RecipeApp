@@ -1,24 +1,17 @@
 {
     "accessibility": {
-        "tag-actions": "Actions for {{name}}"
+        "edit": "Edit {{name}}"
     },
     "button": {
-        "create": "Create Tag",
-        "create-short": "Add",
-        "delete": "Delete Tag",
-        "edit": "Edit Tag",
-        "update": "Update Tag"
+        "cancel": "Cancel",
+        "delete": "Delete",
+        "delete-confirm": "Delete for good?",
+        "keep": "Keep",
+        "new": "New tag",
+        "save": "Save"
     },
     "description": {
         "no-tags": "You haven't stored any tags. Create one to organize your recipes."
-    },
-    "dialog": {
-        "create-description": "Provide a description for creating a new tag",
-        "create-title": "Create a Tag",
-        "delete-description": "This action cannot be undone",
-        "delete-title": "Delete Tag:",
-        "update-description": "Update the details of the tag",
-        "update-title": "Update Tag"
     },
     "error": {
         "name-already-exists": "A tag with this name already exists",
@@ -33,9 +26,6 @@
     "label": {
         "recipe-count_one": "{{count}} recipe",
         "recipe-count_other": "{{count}} recipes"
-    },
-    "placeholder": {
-        "empty": "No tags found"
     },
     "toast": {
         "created-success": "Tag created successfully",

@@ -1,24 +1,17 @@
 {
     "accessibility": {
-        "tag-actions": "Aktionen f\u00fcr {{name}}"
+        "edit": "{{name}} bearbeiten"
     },
     "button": {
-        "create": "Tag erstellen",
-        "create-short": "Hinzuf\u00fcgen",
-        "delete": "Tag l\u00f6schen",
-        "edit": "Tag bearbeiten",
-        "update": "Tag aktualisieren"
+        "cancel": "Abbrechen",
+        "delete": "L\u00f6schen",
+        "delete-confirm": "Endg\u00fcltig l\u00f6schen?",
+        "keep": "Behalten",
+        "new": "Neuer Tag",
+        "save": "Speichern"
     },
     "description": {
         "no-tags": "Du hast noch keine Tags gespeichert. Erstelle einen, um deine Rezepte zu organisieren."
-    },
-    "dialog": {
-        "create-description": "Beschreibung zum Erstellen eines Tags",
-        "create-title": "Ein Tag erstellen",
-        "delete-description": "Diese Aktion kann nicht r\u00fcckg\u00e4ngig gemacht werden",
-        "delete-title": "Tag l\u00f6schen:",
-        "update-description": "Details des Tags aktualisieren",
-        "update-title": "Tag aktualisieren"
     },
     "error": {
         "name-already-exists": "Ein Tag mit diesem Namen existiert bereits",
@@ -33,9 +26,6 @@
     "label": {
         "recipe-count_one": "{{count}} Rezept",
         "recipe-count_other": "{{count}} Rezepte"
-    },
-    "placeholder": {
-        "empty": "Keine Tags gefunden"
     },
     "toast": {
         "created-success": "Tag erfolgreich erstellt",
