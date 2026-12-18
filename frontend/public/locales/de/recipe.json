@@ -1,5 +1,6 @@
 {
     "accessibility": {
+        "add-favourite": "Zu Favoriten hinzuf\u00fcgen",
         "filters": "Filter",
         "form-steps": "Schritte des Rezeptformulars",
         "rating": "Bewertung"
@@ -8,26 +9,30 @@
         "add-ingredient": "Zutat hinzuf\u00fcgen",
         "add-step": "Schritt hinzuf\u00fcgen",
         "add-tags": "Tags hinzuf\u00fcgen",
+        "all": "Alle",
         "back": "Zur\u00fcck",
         "cancel": "Abbrechen",
         "change-photo": "Foto \u00e4ndern",
         "cooked-this": "Ich habe das gekocht",
         "create": "Rezept erstellen",
-        "create-short": "Hinzuf\u00fcgen",
         "create-tag": "Tag \u201e{{name}}\u201c erstellen",
         "delete": "L\u00f6schen",
         "delete-confirm": "Endg\u00fcltig l\u00f6schen?",
+        "easy": "Einfach",
         "edit": "Bearbeiten",
         "favourite": "Favorit",
+        "favourites": "Favoriten",
+        "hard": "Schwer",
         "ingredients": "Zutaten",
-        "manage-tags": "Tags verwalten",
+        "max-1-h": "\u2264 1 Std.",
+        "max-30-min": "\u2264 30 Min.",
+        "medium": "Mittel",
         "next": "Weiter",
         "plan": "Planen",
         "reset-all": "Alle zur\u00fccksetzen",
         "reset-filters": "Filter zur\u00fccksetzen",
         "shopping-list": "Einkaufsliste",
         "start-cooking": "Kochen starten",
-        "tags": "Tags",
         "update": "Rezept aktualisieren"
     },
     "description": {
@@ -50,6 +55,7 @@
         "too-long": "Die Eingabe ist zu lang. Maximal 255 Zeichen erlaubt"
     },
     "heading": {
+        "all-recipes": "Alle Rezepte",
         "create": "Rezept erstellen",
         "create-description": "",
         "form-general": "Allgemeine Informationen",
@@ -70,8 +76,11 @@
         "author": "Von {{name}}",
         "choose-tag-color": "W\u00e4hle eine Farbe f\u00fcr den neuen Tag \u201e{{name}}\u201c",
         "cook": "Kochzeit",
+        "count-of-total": "{{count}} von {{total}}",
         "difficulty": "Schwierigkeit",
+        "get-an-idea": "Lass dich von deinen Rezepten inspirieren",
         "last-cooked": "Zuletzt gekocht",
+        "not-sure": "Keine Idee, was du kochen sollst?",
         "prep": "Vorbereitung",
         "search-recipes": "Rezepte suchen",
         "servings": "Portionen"
