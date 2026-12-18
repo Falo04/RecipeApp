@@ -1,12 +1,9 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { CheckIcon, ChevronDownIcon } from "lucide-react";
+import { CheckIcon } from "lucide-react";
 import { Input } from "@/components/ui/input.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { RemovableChip } from "@/components/removable-chip.tsx";
-import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover.tsx";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet.tsx";
-import { useIsMobile } from "@/hooks/use-mobile.ts";
 import { cn } from "@/utils/utils.ts";
 
 /**
@@ -37,12 +34,10 @@ export type FilterPickerPanelProps = {
     onToggle: (uuid: string) => void;
     /** Close the picker */
     onDone: () => void;
-    /** Extra content next to the close button, e.g. a link to manage the entries */
-    footer?: React.ReactNode;
 };
 
 /**
- * The content of a {@link FilterPicker}: a search field, the chosen entries as chips, a list with checkmarks
+ * A picker shown inline: a search field, the chosen entries as chips, a list with checkmarks
  * and counts, and a button showing how many recipes match
  *
  * Entries that would leave no recipe are hidden, chosen ones stay as chips.
@@ -119,62 +114,9 @@ export function FilterPickerPanel(props: FilterPickerPanelProps) {
                 })}
             </ul>
 
-            <div className={"flex items-center justify-between gap-2"}>
-                {props.footer ?? <span />}
-                <Button onClick={props.onDone}>{tg("button.show-recipes", { count: props.resultCount })}</Button>
-            </div>
+            <Button className={"self-end"} onClick={props.onDone}>
+                {tg("button.show-recipes", { count: props.resultCount })}
+            </Button>
         </div>
-    );
-}
-
-/**
- * The properties for {@link FilterPicker}
- */
-export type FilterPickerProps = Omit<FilterPickerPanelProps, "onDone">;
-
-/**
- * A chip that opens a {@link FilterPickerPanel}: a bottom sheet on mobile, a popover on desktop
- */
-export function FilterPicker(props: FilterPickerProps) {
-    const isMobile = useIsMobile();
-    const [open, setOpen] = React.useState(false);
-
-    const trigger = (
-        <Button variant={props.selected.length > 0 ? "secondary" : "outline"} size={"sm"} className={"rounded-full"} />
-    );
-    const label = (
-        <>
-            {props.title}
-            {props.selected.length > 0 && <span className={"tabular-nums"}>{props.selected.length}</span>}
-            <ChevronDownIcon />
-        </>
-    );
-    const panel = <FilterPickerPanel {...props} onDone={() => setOpen(false)} />;
-
-    if (isMobile) {
-        return (
-            <Sheet open={open} onOpenChange={setOpen}>
-                <SheetTrigger render={trigger}>{label}</SheetTrigger>
-                <SheetContent
-                    side={"bottom"}
-                    className={"flex h-[80dvh] flex-col rounded-t-2xl pb-[calc(1rem+env(safe-area-inset-bottom))]"}
-                >
-                    <SheetHeader className={"pb-0"}>
-                        <SheetTitle>{props.title}</SheetTitle>
-                    </SheetHeader>
-                    <div className={"flex min-h-0 flex-1 flex-col px-4"}>{panel}</div>
-                </SheetContent>
-            </Sheet>
-        );
-    }
-
-    return (
-        <Popover open={open} onOpenChange={setOpen}>
-            <PopoverTrigger render={trigger}>{label}</PopoverTrigger>
-            <PopoverContent align={"start"} className={"h-96 w-80"}>
-                <PopoverTitle className={"sr-only"}>{props.title}</PopoverTitle>
-                {panel}
-            </PopoverContent>
-        </Popover>
     );
 }

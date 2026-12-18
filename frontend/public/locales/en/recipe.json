@@ -1,5 +1,6 @@
 {
     "accessibility": {
+        "add-favourite": "Add to favourites",
         "filters": "Filters",
         "form-steps": "Steps of the recipe form"
     },
@@ -7,18 +8,22 @@
         "add-ingredient": "Add Ingredient",
         "add-step": "Add Step",
         "add-tags": "Add Tags",
+        "all": "All",
         "back": "Back",
         "create": "Create Recipe",
-        "create-short": "Add",
         "create-tag": "Create tag \"{{name}}\"",
         "delete": "Delete",
+        "easy": "Easy",
         "edit": "Edit",
+        "favourites": "Favourites",
+        "hard": "Hard",
         "ingredients": "Ingredients",
-        "manage-tags": "Manage tags",
+        "max-1-h": "\u2264 1 h",
+        "max-30-min": "\u2264 30 min",
+        "medium": "Medium",
         "next": "Next",
         "reset-all": "Reset all",
         "reset-filters": "Reset filters",
-        "tags": "Tags",
         "update": "Update Recipe"
     },
     "description": {
@@ -45,6 +50,7 @@
         "too-long": "Input is too long, it must be 255 characters or fewer"
     },
     "heading": {
+        "all-recipes": "All recipes",
         "create": "Create Recipe",
         "create-description": "",
         "form-general": "General Information",
@@ -63,6 +69,9 @@
     },
     "label": {
         "choose-tag-color": "Choose a colour for the new tag \"{{name}}\"",
+        "count-of-total": "{{count}} of {{total}}",
+        "get-an-idea": "Get an idea from your recipes",
+        "not-sure": "Not sure what to cook?",
         "search-recipes": "Search recipes"
     },
     "placeholder": {
