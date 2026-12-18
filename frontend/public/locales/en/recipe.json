@@ -1,30 +1,29 @@
 {
     "accessibility": {
         "filters": "Filters",
-        "form-steps": "Steps of the recipe form"
+        "remove-ingredient": "Remove ingredient",
+        "remove-step": "Remove step"
     },
     "button": {
         "add-ingredient": "Add Ingredient",
+        "add-photo": "Add a photo",
         "add-step": "Add Step",
-        "add-tags": "Add Tags",
-        "back": "Back",
+        "cancel": "Cancel",
         "create": "Create Recipe",
         "create-short": "Add",
-        "create-tag": "Create tag \"{{name}}\"",
+        "create-tag": "Create tag",
         "delete": "Delete",
         "edit": "Edit",
+        "import-link": "Import from link",
         "ingredients": "Ingredients",
         "manage-tags": "Manage tags",
-        "next": "Next",
+        "new-tag": "New tag",
         "reset-all": "Reset all",
         "reset-filters": "Reset filters",
-        "tags": "Tags",
-        "update": "Update Recipe"
+        "save": "Save",
+        "tags": "Tags"
     },
     "description": {
-        "form-general": "Provide general information",
-        "form-ingredients": "Add ingredients for the recipe",
-        "form-steps": "Add instructions for the recipe",
         "no-matches": "Try a different search or fewer filters.",
         "no-recipes": "You haven't stored any recipes. Create your first one to get started."
     },
@@ -45,11 +44,7 @@
         "too-long": "Input is too long, it must be 255 characters or fewer"
     },
     "heading": {
-        "create": "Create Recipe",
-        "create-description": "",
-        "form-general": "General Information",
-        "form-ingredients": "Ingredients",
-        "form-steps": "Instructions",
+        "create": "New recipe",
         "ingredients": "Ingredients",
         "ingredients-title": "Enter Your Ingredients",
         "no-matches": "No matching recipes",
@@ -58,21 +53,26 @@
         "recipe": "Recipe: {{object}}",
         "step-title": "Enter Your Steps",
         "steps": "Steps",
-        "update": "Update Recipe",
-        "update-description": ""
+        "update": "Edit recipe"
     },
     "label": {
-        "choose-tag-color": "Choose a colour for the new tag \"{{name}}\"",
-        "search-recipes": "Search recipes"
+        "cook-min": "Cook min",
+        "easy": "Easy",
+        "hard": "Hard",
+        "medium": "Medium",
+        "prep-min": "Prep min",
+        "search-recipes": "Search recipes",
+        "servings": "Servings",
+        "tag-name": "Tag name",
+        "write-it": "Write it"
     },
     "placeholder": {
         "amount": "Amount",
         "description": "Description of the Recipe",
         "name": "Name of the Recipe",
         "name-ingredients": "Ingredient Name",
-        "select-tags": "Select Tags",
         "step": "Step",
-        "tags-empty": "No tags found",
+        "step-describe": "Describe this step",
         "unit": "Unit"
     },
     "toast": {

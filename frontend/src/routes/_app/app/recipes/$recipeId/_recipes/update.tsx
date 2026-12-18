@@ -2,20 +2,11 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { RecipeForm } from "@/components/recipe-form";
 import { useGetRecipe } from "@/api/generated/endpoints";
 import { Spinner } from "@/components/ui/spinner.tsx";
-import HeadingLayout from "@/components/layouts/heading-layout.tsx";
-import { useTranslation } from "react-i18next";
 
 /**
- * The properties for {@link UpdateRecipe}
- */
-export type UpdateRecipeProps = object;
-
-/**
- * Updates the recipe data.
+ * The page to edit a recipe
  */
 export function UpdateRecipe() {
-    const [t] = useTranslation("recipe");
-    const [tg] = useTranslation();
     const { recipeId } = Route.useParams();
     const { data: recipe } = useGetRecipe(recipeId);
     const navigate = useNavigate();
@@ -29,21 +20,10 @@ export function UpdateRecipe() {
     }
 
     return (
-        <HeadingLayout
-            back={{ to: "/app/recipes/$recipeId", params: { recipeId: recipe.uuid } }}
-            breadcrumbs={[
-                { label: tg("menu.recipes"), link: { to: "/app/recipes", search: {} } },
-                { label: recipe.name, link: { to: "/app/recipes/$recipeId", params: { recipeId: recipe.uuid } } },
-                { label: t("button.edit") },
-            ]}
-            heading={t("heading.update")}
-            description={t("heading.update-description")}
-        >
-            <RecipeForm
-                formData={recipe}
-                navigate={(uuid) => navigate({ to: "/app/recipes/$recipeId", params: { recipeId: uuid } })}
-            />
-        </HeadingLayout>
+        <RecipeForm
+            formData={recipe}
+            navigate={(uuid) => navigate({ to: "/app/recipes/$recipeId", params: { recipeId: uuid } })}
+        />
     );
 }
 

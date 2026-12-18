@@ -3,51 +3,33 @@ import {
     type FullIngredient,
     type FullRecipe,
     type SimpleTag,
-    Units,
-} from "@/api/generated/endpoints";
-import { Badge } from "@/components/ui/badge";
-import { tagVariant } from "@/utils/tag-variant.ts";
-import { RemovableChip } from "@/components/removable-chip.tsx";
-import { Button } from "@/components/ui/button";
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field.tsx";
-import { Input } from "@/components/ui/form";
-import { Subheading } from "@/components/ui/heading.tsx";
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Spinner } from "@/components/ui/spinner.tsx";
-import { Textarea } from "@/components/ui/textarea";
-import { ErrorMessage, Text } from "@/components/ui/text.tsx";
-import { isFormError } from "@/api/form.ts";
-import { cn } from "@/utils/utils.ts";
-import { useForm } from "@tanstack/react-form";
-import {
     TagColors,
+    Units,
     useCreateRecipe,
     useCreateTag,
     useGetAllTags,
     useGetMe,
     useUpdateRecipe,
 } from "@/api/generated/endpoints";
-import {
-    ChevronLeftIcon,
-    ChevronRightIcon,
-    CookingPotIcon,
-    LucideCarrot,
-    type LucideIcon,
-    PlusIcon,
-    ReceiptTextIcon,
-    X,
-} from "lucide-react";
+import { isFormError } from "@/api/form.ts";
+import { GreyedOut } from "@/components/greyed-out.tsx";
+import HeadingLayout from "@/components/layouts/heading-layout.tsx";
+import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner.tsx";
+import { ErrorMessage } from "@/components/ui/text.tsx";
+import { TAG_DOT } from "@/utils/tag-dot.ts";
+import { cn } from "@/utils/utils.ts";
+import { useForm } from "@tanstack/react-form";
+import { CameraIcon, ClockIcon, Link2Icon, PenLineIcon, PlusIcon, TimerIcon, UsersIcon, XIcon } from "lucide-react";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
-/** The steps of the form in order: general information, recipe ingredients, steps */
-const FORM_STEPS = ["general", "ingredients", "steps"] as const;
+/** The look of a text field on the form */
+const FIELD = "bg-card rounded-lg border outline-none focus-visible:ring-2 focus-visible:ring-ring/30";
 
-/** One step of the form */
-type FormStep = (typeof FORM_STEPS)[number];
+/** The look of a section label on the form */
+const SECTION_LABEL = "text-muted-foreground mt-8 mb-2 px-1 text-[13px] font-medium";
 
 /**
  * The properties for {@link RecipeForm}
@@ -60,7 +42,8 @@ export type RecipeFormProps = {
 };
 
 /**
- * Form to create or update a recipe, one step at a time with a save bar that stays at the bottom
+ * The page to write a new recipe or edit one: name, description, tags, ingredients and steps on one page,
+ * saved from the header
  */
 export function RecipeForm(props: RecipeFormProps) {
     const [t] = useTranslation("recipe");
@@ -71,23 +54,7 @@ export function RecipeForm(props: RecipeFormProps) {
     const createRecipe = useCreateRecipe();
     const updateRecipe = useUpdateRecipe();
 
-    const [stepIndex, setStepIndex] = React.useState(0);
-    const step = FORM_STEPS[stepIndex];
     const focusNext = React.useRef<string | null>(null);
-
-    const stepInfo: Record<FormStep, { icon: LucideIcon; title: string; description: string }> = {
-        general: {
-            icon: ReceiptTextIcon,
-            title: t("heading.form-general"),
-            description: t("description.form-general"),
-        },
-        ingredients: {
-            icon: LucideCarrot,
-            title: t("heading.form-ingredients"),
-            description: t("description.form-ingredients"),
-        },
-        steps: { icon: CookingPotIcon, title: t("heading.form-steps"), description: t("description.form-steps") },
-    };
 
     const form = useForm({
         defaultValues: {
@@ -129,17 +96,10 @@ export function RecipeForm(props: RecipeFormProps) {
                 }
             },
         },
-        onSubmitInvalid: ({ formApi }) => {
-            const invalid = Object.entries(formApi.state.fieldMeta)
-                .filter(([, meta]) => (meta?.errors.length ?? 0) > 0)
-                .map(([name]) =>
-                    FORM_STEPS.indexOf(
-                        name.startsWith("ingredients") ? "ingredients" : name.startsWith("steps") ? "steps" : "general",
-                    ),
-                );
-            if (invalid.length > 0) setStepIndex(Math.min(...invalid));
-        },
     });
+
+    const recipesLink = { to: "/app/recipes", search: {} } as const;
+    const heading = props.formData ? t("heading.update") : t("heading.create");
 
     return (
         <form
@@ -148,17 +108,76 @@ export function RecipeForm(props: RecipeFormProps) {
                 e.preventDefault();
                 void form.handleSubmit();
             }}
-            className={"flex w-full flex-col gap-6"}
+            className={"w-full"}
         >
-            <FormStepper
-                steps={FORM_STEPS.map((s) => stepInfo[s])}
-                current={stepIndex}
-                onSelect={setStepIndex}
-                label={t("accessibility.form-steps")}
-            />
+            <HeadingLayout
+                className={"mx-auto max-w-2xl"}
+                heading={heading}
+                back={
+                    props.formData
+                        ? { to: "/app/recipes/$recipeId", params: { recipeId: props.formData.uuid } }
+                        : recipesLink
+                }
+                breadcrumbs={
+                    props.formData
+                        ? [
+                              { label: tg("menu.recipes"), link: recipesLink },
+                              {
+                                  label: props.formData.name,
+                                  link: { to: "/app/recipes/$recipeId", params: { recipeId: props.formData.uuid } },
+                              },
+                              { label: t("button.edit") },
+                          ]
+                        : [{ label: tg("menu.recipes"), link: recipesLink }, { label: heading }]
+                }
+                headingChildren={
+                    <form.Subscribe selector={(state) => state.isSubmitting}>
+                        {(isSubmitting) => (
+                            <Button type="submit" size="lg" disabled={isSubmitting}>
+                                {isSubmitting && <Spinner />}
+                                {t("button.save")}
+                            </Button>
+                        )}
+                    </form.Subscribe>
+                }
+            >
+                <div className={"bg-muted grid grid-cols-2 gap-1 rounded-[14px] p-1"}>
+                    <span
+                        className={
+                            "bg-card text-foreground flex h-10 items-center justify-center gap-2 rounded-lg text-[13px] font-medium shadow-sm"
+                        }
+                    >
+                        <PenLineIcon className={"size-4"} />
+                        {t("label.write-it")}
+                    </span>
+                    <GreyedOut className={"flex w-full"}>
+                        <button
+                            type={"button"}
+                            className={
+                                "text-muted-foreground flex h-10 w-full items-center justify-center gap-2 rounded-lg text-[13px] font-medium"
+                            }
+                        >
+                            <Link2Icon className={"size-4"} />
+                            {t("button.import-link")}
+                        </button>
+                    </GreyedOut>
+                </div>
 
-            <FormSection {...stepInfo.general} hidden={step !== "general"}>
-                <FieldGroup>
+                <div className={"flex flex-col gap-3"}>
+                    <GreyedOut className={"flex w-full"}>
+                        <button
+                            type={"button"}
+                            className={
+                                "text-muted-foreground grid h-36 w-full place-items-center rounded-2xl border border-dashed"
+                            }
+                        >
+                            <span className={"flex flex-col items-center gap-1 text-[13px]"}>
+                                <CameraIcon className={"size-6"} />
+                                {t("button.add-photo")}
+                            </span>
+                        </button>
+                    </GreyedOut>
+
                     <form.Field
                         name="name"
                         validators={{
@@ -167,17 +186,17 @@ export function RecipeForm(props: RecipeFormProps) {
                         }}
                     >
                         {(field) => (
-                            <Field data-invalid={field.state.meta.errors.length > 0}>
-                                <FieldLabel htmlFor="name">{tg("label.name")}</FieldLabel>
-                                <Input
-                                    id="name"
+                            <div className={"flex flex-col gap-1"}>
+                                <input
                                     value={field.state.value}
                                     onChange={(e) => field.handleChange(e.target.value)}
-                                    placeholder={t("placeholder.name")}
+                                    placeholder={tg("label.name")}
+                                    aria-label={tg("label.name")}
                                     aria-invalid={field.state.meta.errors.length > 0}
+                                    className={cn(FIELD, "h-12 w-full px-3 text-[15px] font-medium")}
                                 />
                                 <FieldErrors errors={field.state.meta.errors} />
-                            </Field>
+                            </div>
                         )}
                     </form.Field>
 
@@ -189,342 +208,281 @@ export function RecipeForm(props: RecipeFormProps) {
                         }}
                     >
                         {(field) => (
-                            <Field data-invalid={field.state.meta.errors.length > 0}>
-                                <FieldLabel htmlFor="description">{tg("label.description")}</FieldLabel>
-                                <Textarea
-                                    id="description"
+                            <div className={"flex flex-col gap-1"}>
+                                <textarea
+                                    rows={3}
                                     value={field.state.value}
                                     onChange={(e) => field.handleChange(e.target.value)}
                                     placeholder={t("placeholder.description")}
-                                    className="h-28 resize-none"
+                                    aria-label={tg("label.description")}
                                     aria-invalid={field.state.meta.errors.length > 0}
+                                    className={cn(FIELD, "w-full resize-none p-3")}
                                 />
                                 <FieldErrors errors={field.state.meta.errors} />
-                            </Field>
+                            </div>
                         )}
                     </form.Field>
 
+                    <div className={"grid grid-cols-3 gap-3"}>
+                        {(
+                            [
+                                [TimerIcon, t("label.prep-min")],
+                                [ClockIcon, t("label.cook-min")],
+                                [UsersIcon, t("label.servings")],
+                            ] as const
+                        ).map(([Icon, label]) => (
+                            <GreyedOut key={label} className={"flex w-full"}>
+                                <div className={cn(FIELD, "flex h-12 w-full items-center gap-2 px-3")}>
+                                    <Icon className={"text-muted-foreground size-4 shrink-0"} />
+                                    <span className={"text-muted-foreground truncate"}>{label}</span>
+                                </div>
+                            </GreyedOut>
+                        ))}
+                    </div>
+
+                    <GreyedOut className={"flex w-full"}>
+                        <div className={"bg-muted grid w-full grid-cols-3 gap-1 rounded-[14px] p-1"}>
+                            {[t("label.easy"), t("label.medium"), t("label.hard")].map((difficulty, index) => (
+                                <span
+                                    key={difficulty}
+                                    className={cn(
+                                        "flex h-9 items-center justify-center rounded-lg text-[13px] font-medium",
+                                        index === 0 ? "bg-card text-foreground shadow-sm" : "text-muted-foreground",
+                                    )}
+                                >
+                                    {difficulty}
+                                </span>
+                            ))}
+                        </div>
+                    </GreyedOut>
+                </div>
+
+                <section>
+                    <h2 className={SECTION_LABEL}>{tg("menu.tags")}</h2>
                     <form.Field name="tags">
                         {(field) => (
-                            <Field>
-                                <FieldLabel>{tg("menu.tags")}</FieldLabel>
-                                <TagPicker
-                                    available={tags?.list ?? []}
-                                    selected={field.state.value}
-                                    onAdd={(tag) => field.pushValue(tag)}
-                                    onRemove={(index) => field.removeValue(index)}
-                                />
-                            </Field>
+                            <TagChooser
+                                available={tags?.list ?? []}
+                                selected={field.state.value}
+                                onChange={(selected) => field.handleChange(selected)}
+                            />
                         )}
                     </form.Field>
-                </FieldGroup>
-            </FormSection>
+                </section>
 
-            <FormSection {...stepInfo.ingredients} hidden={step !== "ingredients"}>
-                <form.Field name="ingredients" mode="array">
-                    {(ingredients) => (
-                        <div className="flex flex-col gap-3">
-                            {ingredients.state.value.length > 0 && (
-                                <div className="text-muted-foreground hidden gap-2 text-xs font-medium md:grid md:grid-cols-[1fr_6rem_9rem_2rem]">
-                                    <span>{t("placeholder.name-ingredients")}</span>
-                                    <span>{t("placeholder.amount")}</span>
-                                    <span>{t("placeholder.unit")}</span>
-                                </div>
-                            )}
-                            {ingredients.state.value.map((_, index) => (
-                                <div
-                                    key={index}
-                                    className="grid grid-cols-[1fr_1fr_2rem] items-start gap-2 max-md:rounded-lg max-md:border max-md:p-3 md:grid-cols-[1fr_6rem_9rem_2rem]"
-                                >
-                                    <form.Field
-                                        name={`ingredients[${index}].name`}
-                                        validators={{
-                                            onSubmit: ({ value, fieldApi }) =>
-                                                value.length === 0 &&
-                                                !isEmptyIngredient(fieldApi.form.getFieldValue(`ingredients[${index}]`))
-                                                    ? t("error.ingre-name")
-                                                    : undefined,
-                                            onChange: ({ value }) =>
-                                                value.length > 255 ? t("error.too-long") : undefined,
-                                        }}
-                                    >
-                                        {(f) => (
-                                            <div className="col-span-2 flex flex-col gap-1 md:col-span-1">
-                                                <Input
-                                                    ref={(element) => {
-                                                        if (element && focusNext.current === f.name) {
-                                                            focusNext.current = null;
-                                                            element.focus();
-                                                        }
-                                                    }}
-                                                    value={f.state.value}
-                                                    onChange={(e) => f.handleChange(e.target.value)}
-                                                    placeholder={t("placeholder.name-ingredients")}
-                                                    aria-label={t("placeholder.name-ingredients")}
-                                                    aria-invalid={f.state.meta.errors.length > 0}
-                                                />
-                                                <FieldErrors errors={f.state.meta.errors} />
-                                            </div>
-                                        )}
-                                    </form.Field>
-                                    <Button
-                                        type="button"
-                                        variant="ghost"
-                                        size="icon"
-                                        className="md:order-last"
-                                        onClick={() => ingredients.removeValue(index)}
-                                    >
-                                        <X className="size-4" />
-                                        <span className="sr-only">{tg("accessibility.remove")}</span>
-                                    </Button>
-                                    <form.Field
-                                        name={`ingredients[${index}].amount`}
-                                        validators={{
-                                            onSubmit: ({ value, fieldApi }) =>
-                                                !value &&
-                                                !isEmptyIngredient(fieldApi.form.getFieldValue(`ingredients[${index}]`))
-                                                    ? t("error.ingre-amount")
-                                                    : undefined,
-                                        }}
-                                    >
-                                        {(f) => (
-                                            <div className="flex flex-col gap-1">
-                                                <Input
-                                                    type="number"
-                                                    inputMode="decimal"
-                                                    min={0}
-                                                    step="any"
-                                                    value={f.state.value || ""}
-                                                    onChange={(e) => f.handleChange(Number(e.target.value))}
-                                                    placeholder={t("placeholder.amount")}
-                                                    aria-label={t("placeholder.amount")}
-                                                    className="[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-                                                    aria-invalid={f.state.meta.errors.length > 0}
-                                                />
-                                                <FieldErrors errors={f.state.meta.errors} />
-                                            </div>
-                                        )}
-                                    </form.Field>
-                                    <form.Field name={`ingredients[${index}].unit`}>
-                                        {(f) => (
-                                            <Select
-                                                value={f.state.value}
-                                                onValueChange={(v) => f.handleChange(v as Units)}
+                <section>
+                    <h2 className={SECTION_LABEL}>{t("heading.ingredients")}</h2>
+                    <form.Field name="ingredients" mode="array">
+                        {(ingredients) => (
+                            <div className={"bg-card overflow-hidden rounded-2xl border shadow-sm"}>
+                                {ingredients.state.value.map((_, index) => (
+                                    <div key={index} className={cn("flex flex-col px-3", index > 0 && "border-t")}>
+                                        <div className={"flex items-center gap-2"}>
+                                            <form.Field
+                                                name={`ingredients[${index}].name`}
+                                                validators={{
+                                                    onSubmit: ({ value, fieldApi }) =>
+                                                        value.length === 0 &&
+                                                        !isEmptyIngredient(
+                                                            fieldApi.form.getFieldValue(`ingredients[${index}]`),
+                                                        )
+                                                            ? t("error.ingre-name")
+                                                            : undefined,
+                                                    onChange: ({ value }) =>
+                                                        value.length > 255 ? t("error.too-long") : undefined,
+                                                }}
                                             >
-                                                <SelectTrigger className="w-full" aria-label={t("placeholder.unit")}>
-                                                    <SelectValue />
-                                                </SelectTrigger>
-                                                <SelectContent>
-                                                    {Object.values(Units).map((unit) => (
-                                                        <SelectItem key={unit} value={unit}>
-                                                            {unit}
-                                                        </SelectItem>
-                                                    ))}
-                                                </SelectContent>
-                                            </Select>
-                                        )}
-                                    </form.Field>
-                                </div>
-                            ))}
-                            <Button
-                                type="button"
-                                variant="outline"
-                                className="self-start"
-                                onClick={() => {
-                                    focusNext.current = `ingredients[${ingredients.state.value.length}].name`;
-                                    ingredients.pushValue({ name: "", amount: 0, unit: Units.Gram });
-                                }}
-                            >
-                                <PlusIcon className="size-4" />
-                                {t("button.add-ingredient")}
-                            </Button>
-                        </div>
-                    )}
-                </form.Field>
-            </FormSection>
-
-            <FormSection {...stepInfo.steps} hidden={step !== "steps"}>
-                <form.Field name="steps" mode="array">
-                    {(steps) => (
-                        <div className="flex flex-col gap-3">
-                            {steps.state.value.map((_, index) => (
-                                <div key={index} className="flex items-start gap-3">
-                                    <div className="bg-muted text-muted-foreground mt-2 flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold">
-                                        {index + 1}
-                                    </div>
-                                    <form.Field
-                                        name={`steps[${index}].step`}
-                                        validators={{
-                                            onSubmit: ({ value }) =>
-                                                value.length === 0 ? t("error.step-length-zero") : undefined,
-                                            onChange: ({ value }) =>
-                                                value.length > 255 ? t("error.step-length-255") : undefined,
-                                        }}
-                                    >
-                                        {(f) => (
-                                            <div className="flex flex-1 flex-col gap-1">
-                                                <Textarea
-                                                    ref={(element) => {
-                                                        if (element && focusNext.current === f.name) {
-                                                            focusNext.current = null;
-                                                            element.focus();
+                                                {(f) => (
+                                                    <input
+                                                        ref={(element) => {
+                                                            if (element && focusNext.current === f.name) {
+                                                                focusNext.current = null;
+                                                                element.focus();
+                                                            }
+                                                        }}
+                                                        value={f.state.value}
+                                                        onChange={(e) => f.handleChange(e.target.value)}
+                                                        placeholder={t("placeholder.name-ingredients")}
+                                                        aria-label={t("placeholder.name-ingredients")}
+                                                        aria-invalid={f.state.meta.errors.length > 0}
+                                                        className={
+                                                            "placeholder:text-muted-foreground h-12 min-w-0 flex-1 bg-transparent outline-none"
                                                         }
-                                                    }}
-                                                    value={f.state.value}
-                                                    onChange={(e) => f.handleChange(e.target.value)}
-                                                    placeholder={t("placeholder.step")}
-                                                    aria-label={t("placeholder.step")}
-                                                    className="h-20 resize-none"
-                                                    aria-invalid={f.state.meta.errors.length > 0}
-                                                />
-                                                <FieldErrors errors={f.state.meta.errors} />
-                                            </div>
-                                        )}
-                                    </form.Field>
-                                    <Button
-                                        type="button"
-                                        variant="ghost"
-                                        size="icon"
-                                        className="mt-1"
-                                        onClick={() => steps.removeValue(index)}
-                                    >
-                                        <X className="size-4" />
-                                        <span className="sr-only">{tg("accessibility.remove")}</span>
-                                    </Button>
-                                </div>
-                            ))}
-                            <Button
-                                type="button"
-                                variant="outline"
-                                className="self-start"
-                                onClick={() => {
-                                    focusNext.current = `steps[${steps.state.value.length}].step`;
-                                    steps.pushValue({ index: steps.state.value.length, step: "" });
-                                }}
-                            >
-                                <PlusIcon className="size-4" />
-                                {t("button.add-step")}
-                            </Button>
-                        </div>
-                    )}
-                </form.Field>
-            </FormSection>
-
-            <div className="bg-background/95 sticky bottom-0 z-20 flex items-center gap-2 border-t py-3 backdrop-blur max-md:-mx-4 max-md:px-4 max-md:pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
-                {stepIndex > 0 && (
-                    <Button type="button" variant="ghost" size="lg" onClick={() => setStepIndex(stepIndex - 1)}>
-                        <ChevronLeftIcon />
-                        {t("button.back")}
-                    </Button>
-                )}
-                <div className="flex-1" />
-                {stepIndex < FORM_STEPS.length - 1 && (
-                    <Button type="button" variant="outline" size="lg" onClick={() => setStepIndex(stepIndex + 1)}>
-                        {t("button.next")}
-                        <ChevronRightIcon />
-                    </Button>
-                )}
-                <form.Subscribe selector={(state) => state.isSubmitting}>
-                    {(isSubmitting) => (
-                        <Button type="submit" size="lg" disabled={isSubmitting}>
-                            {isSubmitting && <Spinner />}
-                            {props.formData ? t("button.update") : t("button.create")}
-                        </Button>
-                    )}
-                </form.Subscribe>
-            </div>
-        </form>
-    );
-}
-
-/**
- * The properties for {@link FormStepper}
- */
-type FormStepperProps = {
-    /** Icon and title of every step in order */
-    steps: Array<{ icon: LucideIcon; title: string }>;
-    /** Index of the step that is shown */
-    current: number;
-    /** Called with the index of a step to jump to */
-    onSelect: (index: number) => void;
-    /** Accessible name of the step list */
-    label: string;
-};
-
-/**
- * Progress through the steps of the form, every step can be jumped to directly
- */
-function FormStepper(props: FormStepperProps) {
-    return (
-        <nav aria-label={props.label}>
-            <ol className="grid grid-cols-3 gap-2">
-                {props.steps.map((step, index) => {
-                    const Icon = step.icon;
-                    const isCurrent = index === props.current;
-                    return (
-                        <li key={index}>
-                            <button
-                                type="button"
-                                onClick={() => props.onSelect(index)}
-                                aria-current={isCurrent ? "step" : undefined}
-                                className="group flex w-full flex-col gap-2 text-left"
-                            >
-                                <span
+                                                    />
+                                                )}
+                                            </form.Field>
+                                            <form.Field
+                                                name={`ingredients[${index}].amount`}
+                                                validators={{
+                                                    onSubmit: ({ value, fieldApi }) =>
+                                                        !value &&
+                                                        !isEmptyIngredient(
+                                                            fieldApi.form.getFieldValue(`ingredients[${index}]`),
+                                                        )
+                                                            ? t("error.ingre-amount")
+                                                            : undefined,
+                                                }}
+                                            >
+                                                {(f) => (
+                                                    <input
+                                                        inputMode={"numeric"}
+                                                        value={f.state.value || ""}
+                                                        onChange={(e) =>
+                                                            f.handleChange(Number.parseInt(e.target.value, 10) || 0)
+                                                        }
+                                                        placeholder={t("placeholder.amount")}
+                                                        aria-label={t("placeholder.amount")}
+                                                        aria-invalid={f.state.meta.errors.length > 0}
+                                                        className={
+                                                            "placeholder:text-muted-foreground h-12 w-16 bg-transparent text-right tabular-nums outline-none"
+                                                        }
+                                                    />
+                                                )}
+                                            </form.Field>
+                                            <form.Field name={`ingredients[${index}].unit`}>
+                                                {(f) => (
+                                                    <select
+                                                        value={f.state.value}
+                                                        onChange={(e) => f.handleChange(e.target.value as Units)}
+                                                        aria-label={t("placeholder.unit")}
+                                                        className={"h-12 w-28 bg-transparent outline-none"}
+                                                    >
+                                                        {Object.values(Units).map((unit) => (
+                                                            <option key={unit} value={unit}>
+                                                                {unit}
+                                                            </option>
+                                                        ))}
+                                                    </select>
+                                                )}
+                                            </form.Field>
+                                            <button
+                                                type={"button"}
+                                                aria-label={t("accessibility.remove-ingredient")}
+                                                onClick={() => ingredients.removeValue(index)}
+                                                className={
+                                                    "text-muted-foreground hover:bg-muted grid size-8 shrink-0 place-items-center rounded-full"
+                                                }
+                                            >
+                                                <XIcon className={"size-[15px]"} />
+                                            </button>
+                                        </div>
+                                        <form.Subscribe
+                                            selector={(state) => [
+                                                ...(state.fieldMeta[`ingredients[${index}].name`]?.errors ?? []),
+                                                ...(state.fieldMeta[`ingredients[${index}].amount`]?.errors ?? []),
+                                            ]}
+                                        >
+                                            {(errors) =>
+                                                errors.length > 0 && (
+                                                    <div className={"pb-2"}>
+                                                        <FieldErrors errors={errors} />
+                                                    </div>
+                                                )
+                                            }
+                                        </form.Subscribe>
+                                    </div>
+                                ))}
+                                <button
+                                    type={"button"}
+                                    onClick={() => {
+                                        focusNext.current = `ingredients[${ingredients.state.value.length}].name`;
+                                        ingredients.pushValue({ name: "", amount: 0, unit: Units.Gram });
+                                    }}
                                     className={cn(
-                                        "bg-border h-1 rounded-full transition-colors",
-                                        index <= props.current && "bg-primary",
-                                    )}
-                                />
-                                <span
-                                    className={cn(
-                                        "text-muted-foreground flex min-w-0 items-center gap-1.5 text-xs font-medium md:text-sm",
-                                        isCurrent && "text-foreground",
+                                        "text-muted-foreground hover:bg-muted flex h-12 w-full items-center gap-2 px-3 text-[13px] font-medium",
+                                        ingredients.state.value.length > 0 && "border-t",
                                     )}
                                 >
-                                    <Icon className="size-4 shrink-0" />
-                                    <span className="truncate">{step.title}</span>
-                                </span>
-                            </button>
-                        </li>
-                    );
-                })}
-            </ol>
-        </nav>
-    );
-}
+                                    <PlusIcon className={"size-[15px]"} />
+                                    {t("button.add-ingredient")}
+                                </button>
+                            </div>
+                        )}
+                    </form.Field>
+                </section>
 
-/**
- * The properties for {@link FormSection}
- */
-type FormSectionProps = {
-    /** Icon shown next to the title */
-    icon: LucideIcon;
-    /** Title of the section */
-    title: string;
-    /** Short explanation of the section */
-    description: string;
-    /** Whether the section is hidden, it stays mounted so its fields keep validating */
-    hidden: boolean;
-    /** The fields of the section */
-    children: React.ReactNode;
-};
-
-/**
- * One step of the form: its title and explanation above its fields
- */
-function FormSection(props: FormSectionProps) {
-    const Icon = props.icon;
-    return (
-        <section hidden={props.hidden} className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1">
-                <div className="flex items-center gap-2">
-                    <Icon className="text-muted-foreground size-4 shrink-0" />
-                    <Subheading level={2}>{props.title}</Subheading>
-                </div>
-                <Text className="text-sm/6 sm:text-sm/6">{props.description}</Text>
-            </div>
-            <div className="min-w-0">{props.children}</div>
-        </section>
+                <section>
+                    <h2 className={SECTION_LABEL}>{t("heading.steps")}</h2>
+                    <form.Field name="steps" mode="array">
+                        {(steps) => (
+                            <div className={"flex flex-col gap-2"}>
+                                <ol className={"flex flex-col gap-2"}>
+                                    {steps.state.value.map((_, index) => (
+                                        <li
+                                            key={index}
+                                            className={"bg-card flex gap-4 rounded-2xl border p-4 shadow-sm"}
+                                        >
+                                            <span
+                                                className={
+                                                    "text-primary w-5 shrink-0 font-serif text-xl leading-6 font-medium tabular-nums"
+                                                }
+                                            >
+                                                {index + 1}
+                                            </span>
+                                            <form.Field
+                                                name={`steps[${index}].step`}
+                                                validators={{
+                                                    onSubmit: ({ value }) =>
+                                                        value.length === 0 ? t("error.step-length-zero") : undefined,
+                                                    onChange: ({ value }) =>
+                                                        value.length > 255 ? t("error.step-length-255") : undefined,
+                                                }}
+                                            >
+                                                {(f) => (
+                                                    <div className={"flex flex-1 flex-col gap-1"}>
+                                                        <textarea
+                                                            ref={(element) => {
+                                                                if (element && focusNext.current === f.name) {
+                                                                    focusNext.current = null;
+                                                                    element.focus();
+                                                                }
+                                                            }}
+                                                            rows={2}
+                                                            value={f.state.value}
+                                                            onChange={(e) => f.handleChange(e.target.value)}
+                                                            placeholder={t("placeholder.step-describe")}
+                                                            aria-label={t("placeholder.step")}
+                                                            aria-invalid={f.state.meta.errors.length > 0}
+                                                            className={
+                                                                "placeholder:text-muted-foreground resize-none bg-transparent leading-6 outline-none"
+                                                            }
+                                                        />
+                                                        <FieldErrors errors={f.state.meta.errors} />
+                                                    </div>
+                                                )}
+                                            </form.Field>
+                                            <button
+                                                type={"button"}
+                                                aria-label={t("accessibility.remove-step")}
+                                                onClick={() => steps.removeValue(index)}
+                                                className={
+                                                    "text-muted-foreground hover:bg-muted grid size-8 shrink-0 place-items-center rounded-full"
+                                                }
+                                            >
+                                                <XIcon className={"size-[15px]"} />
+                                            </button>
+                                        </li>
+                                    ))}
+                                </ol>
+                                <button
+                                    type={"button"}
+                                    onClick={() => {
+                                        focusNext.current = `steps[${steps.state.value.length}].step`;
+                                        steps.pushValue({ index: steps.state.value.length, step: "" });
+                                    }}
+                                    className={
+                                        "text-muted-foreground hover:bg-muted flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-dashed text-[13px] font-medium"
+                                    }
+                                >
+                                    <PlusIcon className={"size-[15px]"} />
+                                    {t("button.add-step")}
+                                </button>
+                            </div>
+                        )}
+                    </form.Field>
+                </section>
+            </HeadingLayout>
+        </form>
     );
 }
 
@@ -536,139 +494,134 @@ function FieldErrors(props: { errors: Array<string | undefined> }) {
 }
 
 /**
- * The properties for {@link TagPicker}
+ * The properties for {@link TagChooser}
  */
-type TagPickerProps = {
+type TagChooserProps = {
     /** All tags that can be selected */
     available: Array<SimpleTag>;
     /** The currently selected tags */
     selected: Array<SimpleTag>;
-    /** Called when a tag is selected */
-    onAdd: (tag: SimpleTag) => void;
-    /** Called with the index of the selected tag that should be removed */
-    onRemove: (index: number) => void;
+    /** Called with the new selection */
+    onChange: (selected: Array<SimpleTag>) => void;
 };
 
 /**
- * Shows the selected tags as badges with a searchable popover to add more, a name that matches no tag can be
- * created as a new tag right there
+ * Every tag as a chip that toggles it, and "New tag" that opens a name and colour editor in place to create one
  */
-function TagPicker(props: TagPickerProps) {
+function TagChooser(props: TagChooserProps) {
     const [t] = useTranslation("recipe");
+    const [tg] = useTranslation();
     const createTag = useCreateTag();
 
-    const [open, setOpen] = React.useState(false);
-    const [search, setSearch] = React.useState("");
-    const [newTagName, setNewTagName] = React.useState<string | null>(null);
+    const [newTag, setNewTag] = React.useState<{ name: string; color: TagColors } | null>(null);
 
-    const selectable = props.available.filter((tag) => !props.selected.some((s) => s.uuid === tag.uuid));
-    const typedName = search.trim();
-    const canCreate =
-        typedName.length > 0 && !props.available.some((tag) => tag.name.toLowerCase() === typedName.toLowerCase());
+    const shown = [
+        ...props.available,
+        ...props.selected.filter((tag) => !props.available.some((a) => a.uuid === tag.uuid)),
+    ];
+    const typedName = newTag?.name.trim() ?? "";
+    const nameTaken = shown.some((tag) => tag.name.toLowerCase() === typedName.toLowerCase());
 
-    const changeOpen = (isOpen: boolean) => {
-        setOpen(isOpen);
-        if (!isOpen) {
-            setSearch("");
-            setNewTagName(null);
-        }
-    };
-
-    const create = async (name: string, color: TagColors) => {
-        const res = await createTag.mutateAsync({ data: { name, color } });
+    const create = async () => {
+        if (!newTag || typedName.length === 0 || nameTaken) return;
+        const res = await createTag.mutateAsync({ data: { name: typedName, color: newTag.color } });
         if (isFormError(res)) {
             toast.error(t("error.tag-name-already-exists"));
             return;
         }
-        props.onAdd({ uuid: res.uuid, name, color });
-        changeOpen(false);
+        props.onChange([...props.selected, { uuid: res.uuid, name: typedName, color: newTag.color }]);
+        setNewTag(null);
     };
 
     return (
-        <div className="flex flex-wrap items-center gap-2">
-            {props.selected.map((tag, index) => (
-                <RemovableChip
-                    key={tag.uuid}
-                    name={tag.name}
-                    variant={tagVariant(tag.color)}
-                    onRemove={() => props.onRemove(index)}
-                />
-            ))}
-            <Popover open={open} onOpenChange={changeOpen}>
-                <PopoverTrigger render={<Button type="button" variant="outline" size="sm" aria-expanded={open} />}>
-                    <PlusIcon className="size-3.5" />
-                    {t("button.add-tags")}
-                </PopoverTrigger>
-                <PopoverContent align="start" className="p-0">
-                    {newTagName === null ? (
-                        <Command>
-                            <CommandInput
-                                value={search}
-                                onValueChange={setSearch}
-                                placeholder={t("placeholder.select-tags")}
-                            />
-                            <CommandList>
-                                {!canCreate && <CommandEmpty>{t("placeholder.tags-empty")}</CommandEmpty>}
-                                <CommandGroup>
-                                    {selectable.map((tag) => (
-                                        <CommandItem
-                                            key={tag.uuid}
-                                            value={tag.name}
-                                            onSelect={() => {
-                                                props.onAdd(tag);
-                                                changeOpen(false);
-                                            }}
-                                        >
-                                            <Badge variant={tagVariant(tag.color)}>{tag.name}</Badge>
-                                        </CommandItem>
-                                    ))}
-                                </CommandGroup>
-                                {canCreate && (
-                                    <CommandGroup forceMount>
-                                        <CommandItem
-                                            forceMount
-                                            value={`create-tag ${typedName}`}
-                                            onSelect={() => setNewTagName(typedName)}
-                                        >
-                                            <PlusIcon className="size-4" />
-                                            {t("button.create-tag", { name: typedName })}
-                                        </CommandItem>
-                                    </CommandGroup>
+        <div className={"flex flex-col gap-3"}>
+            <div className={"flex flex-wrap gap-2"}>
+                {shown.map((tag) => {
+                    const on = props.selected.some((s) => s.uuid === tag.uuid);
+                    return (
+                        <button
+                            key={tag.uuid}
+                            type={"button"}
+                            aria-pressed={on}
+                            onClick={() =>
+                                props.onChange(
+                                    on ? props.selected.filter((s) => s.uuid !== tag.uuid) : [...props.selected, tag],
+                                )
+                            }
+                            className={cn(
+                                "flex h-8 items-center gap-2 rounded-full border px-3 text-[13px] font-medium",
+                                on ? "bg-primary/15 text-primary border-transparent" : "bg-card hover:bg-muted",
+                            )}
+                        >
+                            <span className={cn("size-2 rounded-full", TAG_DOT[tag.color])} />
+                            {tag.name}
+                        </button>
+                    );
+                })}
+                {newTag === null && (
+                    <button
+                        type={"button"}
+                        onClick={() => setNewTag({ name: "", color: TagColors.Red })}
+                        className={
+                            "text-muted-foreground hover:bg-muted flex h-8 items-center gap-1.5 rounded-full border border-dashed px-3 text-[13px] font-medium"
+                        }
+                    >
+                        <PlusIcon className={"size-3.5"} />
+                        {t("button.new-tag")}
+                    </button>
+                )}
+            </div>
+            {newTag !== null && (
+                <div className={"bg-card flex flex-col gap-3 rounded-2xl border p-4 shadow-sm"}>
+                    <input
+                        autoFocus
+                        value={newTag.name}
+                        onChange={(e) => setNewTag({ ...newTag, name: e.target.value })}
+                        onKeyDown={(e) => {
+                            if (e.key !== "Enter") return;
+                            e.preventDefault();
+                            void create();
+                        }}
+                        placeholder={t("label.tag-name")}
+                        aria-label={t("label.tag-name")}
+                        aria-invalid={nameTaken}
+                        className={cn(FIELD, "h-11 w-full px-3")}
+                    />
+                    {nameTaken && <ErrorMessage>{t("error.tag-name-already-exists")}</ErrorMessage>}
+                    <div role={"radiogroup"} aria-label={tg("label.color")} className={"flex flex-wrap gap-2"}>
+                        {Object.values(TagColors).map((color) => (
+                            <button
+                                key={color}
+                                type={"button"}
+                                role={"radio"}
+                                aria-checked={newTag.color === color}
+                                aria-label={color}
+                                title={color}
+                                onClick={() => setNewTag({ ...newTag, color })}
+                                className={cn(
+                                    "grid size-8 place-items-center rounded-full border",
+                                    newTag.color === color ? "border-foreground" : "border-transparent",
                                 )}
-                            </CommandList>
-                        </Command>
-                    ) : (
-                        <div className="flex flex-col gap-3 p-3">
-                            <Text className="text-sm/6 sm:text-sm/6">
-                                {t("label.choose-tag-color", { name: newTagName })}
-                            </Text>
-                            <div className="grid grid-cols-3 gap-1">
-                                {Object.values(TagColors).map((color) => (
-                                    <button
-                                        key={color}
-                                        type="button"
-                                        disabled={createTag.isPending}
-                                        onClick={() => create(newTagName, color)}
-                                        className="hover:bg-muted flex justify-center rounded-md p-1.5 disabled:opacity-50"
-                                    >
-                                        <Badge variant={tagVariant(color)}>{color}</Badge>
-                                    </button>
-                                ))}
-                            </div>
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                className="self-start"
-                                onClick={() => setNewTagName(null)}
                             >
-                                <ChevronLeftIcon />
-                                {t("button.back")}
-                            </Button>
-                        </div>
-                    )}
-                </PopoverContent>
-            </Popover>
+                                <span className={cn("size-4 rounded-full", TAG_DOT[color])} />
+                            </button>
+                        ))}
+                    </div>
+                    <div className={"flex justify-end gap-2"}>
+                        <Button type="button" variant="ghost" onClick={() => setNewTag(null)}>
+                            {t("button.cancel")}
+                        </Button>
+                        <Button
+                            type="button"
+                            disabled={typedName.length === 0 || nameTaken || createTag.isPending}
+                            onClick={() => void create()}
+                        >
+                            {createTag.isPending && <Spinner />}
+                            {t("button.create-tag")}
+                        </Button>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

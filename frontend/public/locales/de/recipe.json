@@ -1,30 +1,29 @@
 {
     "accessibility": {
         "filters": "Filter",
-        "form-steps": "Schritte des Rezeptformulars"
+        "remove-ingredient": "Zutat entfernen",
+        "remove-step": "Schritt entfernen"
     },
     "button": {
         "add-ingredient": "Zutat hinzuf\u00fcgen",
+        "add-photo": "Foto hinzuf\u00fcgen",
         "add-step": "Schritt hinzuf\u00fcgen",
-        "add-tags": "Tags hinzuf\u00fcgen",
-        "back": "Zur\u00fcck",
+        "cancel": "Abbrechen",
         "create": "Rezept erstellen",
         "create-short": "Hinzuf\u00fcgen",
-        "create-tag": "Tag \u201e{{name}}\u201c erstellen",
+        "create-tag": "Tag erstellen",
         "delete": "L\u00f6schen",
         "edit": "Bearbeiten",
+        "import-link": "Von Link importieren",
         "ingredients": "Zutaten",
         "manage-tags": "Tags verwalten",
-        "next": "Weiter",
+        "new-tag": "Neuer Tag",
         "reset-all": "Alle zur\u00fccksetzen",
         "reset-filters": "Filter zur\u00fccksetzen",
-        "tags": "Tags",
-        "update": "Rezept aktualisieren"
+        "save": "Speichern",
+        "tags": "Tags"
     },
     "description": {
-        "form-general": "Allgemeine Informationen angeben",
-        "form-ingredients": "Zutaten f\u00fcr das Rezept hinzuf\u00fcgen",
-        "form-steps": "Anleitungsschritte f\u00fcr das Rezept hinzuf\u00fcgen",
         "no-matches": "Versuche eine andere Suche oder weniger Filter.",
         "no-recipes": "Du hast noch keine Rezepte gespeichert. Erstelle dein erstes Rezept, um loszulegen."
     },
@@ -45,11 +44,7 @@
         "too-long": "Die Eingabe ist zu lang. Maximal 255 Zeichen erlaubt"
     },
     "heading": {
-        "create": "Rezept erstellen",
-        "create-description": "",
-        "form-general": "Allgemeine Informationen",
-        "form-ingredients": "Zutaten",
-        "form-steps": "Anleitung",
+        "create": "Neues Rezept",
         "ingredients": "Zutaten",
         "ingredients-title": "Gib deine Zutaten ein",
         "no-matches": "Keine passenden Rezepte",
@@ -58,21 +53,26 @@
         "recipe": "Rezept: {{object}}",
         "step-title": "Gib deine Schritte ein",
         "steps": "Schritte",
-        "update": "Rezept aktualisieren",
-        "update-description": ""
+        "update": "Rezept bearbeiten"
     },
     "label": {
-        "choose-tag-color": "W\u00e4hle eine Farbe f\u00fcr den neuen Tag \u201e{{name}}\u201c",
-        "search-recipes": "Rezepte suchen"
+        "cook-min": "Kochzeit (Min.)",
+        "easy": "Leicht",
+        "hard": "Schwer",
+        "medium": "Mittel",
+        "prep-min": "Vorbereitung (Min.)",
+        "search-recipes": "Rezepte suchen",
+        "servings": "Portionen",
+        "tag-name": "Tag-Name",
+        "write-it": "Selbst schreiben"
     },
     "placeholder": {
         "amount": "Menge",
         "description": "Beschreibung des Rezepts",
         "name": "Name des Rezepts",
         "name-ingredients": "Zutatenname",
-        "select-tags": "Tags ausw\u00e4hlen",
         "step": "Schritt",
-        "tags-empty": "Keine Tags gefunden",
+        "step-describe": "Beschreibe diesen Schritt",
         "unit": "Einheit"
     },
     "toast": {

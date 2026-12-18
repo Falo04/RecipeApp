@@ -1,9 +1,19 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
-import type { SimpleTag } from "@/api/generated/endpoints.ts";
+import type { FullRecipe, SimpleTag } from "@/api/generated/endpoints.ts";
 import { renderApp } from "@/test/render-app.tsx";
 import { RecipeForm } from "./recipe-form.tsx";
+
+const PASTA: FullRecipe = {
+    uuid: "recipe-pasta",
+    name: "Pasta",
+    description: "Quick dinner",
+    ingredients: [{ uuid: "ing-1", name: "Spaghetti", amount: 200, unit: "Gram" }],
+    steps: [{ uuid: "step-1", index: 0, step: "Boil water" }],
+    tags: [],
+    user: { uuid: "user-1", name: "Ada Lovelace", email: "ada@example.org" },
+};
 
 beforeEach(() => {
     vi.stubGlobal(
@@ -23,104 +33,181 @@ afterEach(() => {
 });
 
 /**
- * Answer the tag endpoints: listing returns `tags`, creating returns `createdUuid`
+ * Answer every endpoint: listing returns `tags`, a POST or PUT returns `written`
  *
  * @param tags the tags that exist
- * @param createdUuid uuid of a newly created tag
+ * @param written the body of a create or update
  * @returns the stubbed fetch
  */
-function stubTagsApi(tags: Array<SimpleTag>, createdUuid: string) {
+function stubApi(tags: Array<SimpleTag>, written: unknown = { uuid: "created" }) {
     const fetch = vi.fn(async (_url: string, init?: RequestInit) =>
-        Response.json(init?.method === "POST" ? { uuid: createdUuid } : { list: tags }),
+        Response.json(init?.method === "POST" || init?.method === "PUT" ? written : { list: tags }),
     );
     vi.stubGlobal("fetch", fetch);
     return fetch;
 }
 
-/** Go one step further through the form's stepper */
-async function next() {
-    fireEvent.click(await screen.findByRole("button", { name: "Next" }));
+/** Fill in the fields a new recipe needs */
+async function fillValidRecipe() {
+    fireEvent.change(await screen.findByRole("textbox", { name: "Name" }), { target: { value: "Pasta" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "Description" }), { target: { value: "Quick dinner" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "Ingredient Name" }), { target: { value: "Salt" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "Amount" }), { target: { value: "1" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "Step" }), { target: { value: "Cook" } });
 }
 
 describe("RecipeForm", () => {
-    it("walks through general information, ingredients and instructions one step at a time", async () => {
+    it("shows general information, ingredients and steps on one page", async () => {
+        stubApi([]);
         renderApp(<RecipeForm navigate={() => {}} />);
 
         expect(await screen.findByRole("textbox", { name: "Name" })).toBeTruthy();
-        expect(screen.queryByRole("button", { name: "Add Ingredient" })).toBeNull();
-
-        await next();
-        expect(screen.queryByRole("textbox", { name: "Name" })).toBeNull();
         expect(screen.getByRole("button", { name: "Add Ingredient" })).toBeTruthy();
-
-        await next();
         expect(screen.getByRole("button", { name: "Add Step" })).toBeTruthy();
+        expect(screen.getByRole("button", { name: "Save" })).toBeTruthy();
         expect(screen.queryByRole("button", { name: "Next" })).toBeNull();
-
-        fireEvent.click(screen.getByRole("button", { name: "Back" }));
-        expect(screen.getByRole("button", { name: "Add Ingredient" })).toBeTruthy();
-    });
-
-    it("can save from every step", async () => {
-        renderApp(<RecipeForm navigate={() => {}} />);
-
-        expect(await screen.findByRole("button", { name: "Create Recipe" })).toBeTruthy();
-        await next();
-        expect(screen.getByRole("button", { name: "Create Recipe" })).toBeTruthy();
-        await next();
-        expect(screen.getByRole("button", { name: "Create Recipe" })).toBeTruthy();
     });
 
     it("focuses the name of a newly added recipe ingredient", async () => {
+        stubApi([]);
         renderApp(<RecipeForm navigate={() => {}} />);
 
-        await next();
-        fireEvent.click(screen.getByRole("button", { name: "Add Ingredient" }));
+        fireEvent.click(await screen.findByRole("button", { name: "Add Ingredient" }));
 
-        const names = screen.getAllByPlaceholderText("Ingredient Name");
+        const names = screen.getAllByRole("textbox", { name: "Ingredient Name" });
         expect(names).toHaveLength(2);
         expect(document.activeElement).toBe(names[1]);
     });
 
-    it("focuses a newly added step", async () => {
+    it("removes an ingredient row", async () => {
+        stubApi([]);
         renderApp(<RecipeForm navigate={() => {}} />);
 
-        await next();
-        await next();
-        fireEvent.click(screen.getByRole("button", { name: "Add Step" }));
+        fireEvent.click(await screen.findByRole("button", { name: "Add Ingredient" }));
+        fireEvent.click(screen.getAllByRole("button", { name: "Remove ingredient" })[0]);
+
+        expect(screen.getAllByRole("textbox", { name: "Ingredient Name" })).toHaveLength(1);
+    });
+
+    it("focuses a newly added step and removes one", async () => {
+        stubApi([]);
+        renderApp(<RecipeForm navigate={() => {}} />);
+
+        fireEvent.click(await screen.findByRole("button", { name: "Add Step" }));
 
         const steps = screen.getAllByRole("textbox", { name: "Step" });
         expect(steps).toHaveLength(2);
         expect(document.activeElement).toBe(steps[1]);
+
+        fireEvent.click(screen.getAllByRole("button", { name: "Remove step" })[1]);
+        expect(screen.getAllByRole("textbox", { name: "Step" })).toHaveLength(1);
     });
 
-    it("asks for amounts with the decimal keyboard", async () => {
+    it("takes amounts as whole numbers with the numeric keyboard", async () => {
+        stubApi([]);
         renderApp(<RecipeForm navigate={() => {}} />);
 
-        await next();
+        const amount = (await screen.findByRole("textbox", { name: "Amount" })) as HTMLInputElement;
+        expect(amount.getAttribute("inputmode")).toBe("numeric");
 
-        expect(screen.getByRole("spinbutton", { name: "Amount" }).getAttribute("inputmode")).toBe("decimal");
+        fireEvent.change(amount, { target: { value: "2.5" } });
+        expect(amount.value).toBe("2");
     });
 
-    it("returns to the first step with a mistake when saving fails validation", async () => {
+    it("offers the eight units of the backend", async () => {
+        stubApi([]);
         renderApp(<RecipeForm navigate={() => {}} />);
 
-        await next();
-        await next();
-        fireEvent.click(screen.getByRole("button", { name: "Create Recipe" }));
+        const unit = await screen.findByRole("combobox", { name: "Unit" });
+        expect(Array.from((unit as HTMLSelectElement).options).map((option) => option.value)).toEqual([
+            "Cup",
+            "Gram",
+            "Kilogram",
+            "Liter",
+            "Milliliter",
+            "Tablespoon",
+            "Teaspoon",
+            "Piece",
+        ]);
+    });
+
+    it("shows what is missing when saving fails validation", async () => {
+        const fetch = stubApi([]);
+        renderApp(<RecipeForm navigate={() => {}} />);
+
+        fireEvent.click(await screen.findByRole("button", { name: "Save" }));
 
         expect(await screen.findByText("A name is required for the recipe")).toBeTruthy();
-        expect(screen.getByRole("textbox", { name: "Name" })).toBeTruthy();
+        expect(fetch).not.toHaveBeenCalledWith("/api/frontend/v1/recipes", expect.objectContaining({ method: "POST" }));
     });
 
-    it("creates a tag that does not exist yet and selects it", async () => {
-        const fetch = stubTagsApi([{ uuid: "tag-vegan", name: "Vegan", color: "Green" }], "tag-spicy");
+    it("creates a recipe and goes to it", async () => {
+        const fetch = stubApi([], { uuid: "recipe-new" });
+        const navigate = vi.fn();
+        renderApp(<RecipeForm navigate={navigate} />);
+
+        await fillValidRecipe();
+        fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+        await waitFor(() => expect(navigate).toHaveBeenCalledWith("recipe-new"));
+        const [, init] = fetch.mock.calls.find(([, init]) => init?.method === "POST")!;
+        expect(JSON.parse(init!.body as string)).toMatchObject({
+            name: "Pasta",
+            description: "Quick dinner",
+            ingredients: [{ name: "Salt", amount: 1, unit: "Gram" }],
+            steps: [{ index: 0, step: "Cook" }],
+            tags: [],
+        });
+    });
+
+    it("tells that a recipe with the name exists already", async () => {
+        stubApi([], { result: "Err", error: { name_already_exists: true } });
+        const navigate = vi.fn();
+        renderApp(<RecipeForm navigate={navigate} />);
+
+        await fillValidRecipe();
+        fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+        expect(await screen.findByText("A recipe with this name already exists")).toBeTruthy();
+        expect(navigate).not.toHaveBeenCalled();
+    });
+
+    it("updates an existing recipe", async () => {
+        const fetch = stubApi([], {});
+        const navigate = vi.fn();
+        renderApp(<RecipeForm formData={PASTA} navigate={navigate} />);
+
+        const name = await screen.findByRole("textbox", { name: "Name" });
+        expect((name as HTMLInputElement).value).toBe("Pasta");
+        fireEvent.change(name, { target: { value: "Pasta al limone" } });
+        fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+        await waitFor(() => expect(navigate).toHaveBeenCalledWith("recipe-pasta"));
+        const [url, init] = fetch.mock.calls.find(([, init]) => init?.method === "PUT")!;
+        expect(url).toBe("/api/frontend/v1/recipes/recipe-pasta");
+        expect(JSON.parse(init!.body as string)).toMatchObject({ name: "Pasta al limone" });
+    });
+
+    it("selects and deselects existing tags", async () => {
+        stubApi([{ uuid: "tag-vegan", name: "Vegan", color: "Green" }]);
         renderApp(<RecipeForm navigate={() => {}} />);
 
-        fireEvent.click(await screen.findByRole("button", { name: "Add Tags" }));
-        fireEvent.change(await screen.findByPlaceholderText("Select Tags"), { target: { value: "Spicy" } });
-        fireEvent.click(await screen.findByRole("option", { name: 'Create tag "Spicy"' }));
-        fireEvent.click(await screen.findByRole("button", { name: "Red" }));
+        const vegan = await screen.findByRole("button", { name: "Vegan" });
+        expect(vegan.getAttribute("aria-pressed")).toBe("false");
+        fireEvent.click(vegan);
+        expect(vegan.getAttribute("aria-pressed")).toBe("true");
+        fireEvent.click(vegan);
+        expect(vegan.getAttribute("aria-pressed")).toBe("false");
+    });
+
+    it("creates a tag inline and selects it", async () => {
+        const fetch = stubApi([{ uuid: "tag-vegan", name: "Vegan", color: "Green" }], { uuid: "tag-spicy" });
+        renderApp(<RecipeForm navigate={() => {}} />);
+
+        fireEvent.click(await screen.findByRole("button", { name: "New tag" }));
+        fireEvent.change(screen.getByRole("textbox", { name: "Tag name" }), { target: { value: "Spicy" } });
+        fireEvent.click(screen.getByRole("radio", { name: "Red" }));
+        fireEvent.click(screen.getByRole("button", { name: "Create tag" }));
 
         await waitFor(() =>
             expect(fetch).toHaveBeenCalledWith(
@@ -128,17 +215,29 @@ describe("RecipeForm", () => {
                 expect.objectContaining({ method: "POST", body: JSON.stringify({ name: "Spicy", color: "Red" }) }),
             ),
         );
-        expect(await screen.findByRole("button", { name: "Remove Spicy" })).toBeTruthy();
+        expect((await screen.findByRole("button", { name: "Spicy" })).getAttribute("aria-pressed")).toBe("true");
+        expect(screen.queryByRole("textbox", { name: "Tag name" })).toBeNull();
     });
 
-    it("offers to create a tag only for a name that does not exist", async () => {
-        stubTagsApi([{ uuid: "tag-vegan", name: "Vegan", color: "Green" }], "unused");
+    it("does not create a tag whose name exists already", async () => {
+        stubApi([{ uuid: "tag-vegan", name: "Vegan", color: "Green" }]);
         renderApp(<RecipeForm navigate={() => {}} />);
 
-        fireEvent.click(await screen.findByRole("button", { name: "Add Tags" }));
-        fireEvent.change(await screen.findByPlaceholderText("Select Tags"), { target: { value: "vegan" } });
+        await screen.findByRole("button", { name: "Vegan" });
+        fireEvent.click(screen.getByRole("button", { name: "New tag" }));
+        fireEvent.change(screen.getByRole("textbox", { name: "Tag name" }), { target: { value: "vegan" } });
 
-        expect(await screen.findByRole("option", { name: "Vegan" })).toBeTruthy();
-        expect(screen.queryByRole("option", { name: /Create tag/ })).toBeNull();
+        expect(screen.getByText("A tag with this name already exists")).toBeTruthy();
+        expect(screen.getByRole("button", { name: "Create tag" })).toHaveProperty("disabled", true);
+    });
+
+    it("greys out importing, the photo, times, servings and difficulty", async () => {
+        stubApi([]);
+        renderApp(<RecipeForm navigate={() => {}} />);
+
+        await screen.findByRole("textbox", { name: "Name" });
+        for (const name of ["Import from link", "Add a photo", "Prep min", "Cook min", "Servings", "Easy"]) {
+            expect(screen.getByText(name).closest("[aria-disabled=true]"), name).toBeTruthy();
+        }
     });
 });
