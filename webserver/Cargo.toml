@@ -15,7 +15,7 @@ thiserror = { version = "~2" }
 anyhow = { version = "~1" }
 
 # Webframework
-galvyn = { version = "~0.7", features = ["contrib-settings"] }
+galvyn = { version = "~0.8.0", features = ["contrib-settings"] }
 tower-http = { version = "~0.7", features = ["trace"] }
 
 # Cli
